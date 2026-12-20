@@ -336,3 +336,11 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
   }
 }
 
+
+/* Keep the Return home and Track actions equal when displayed side by side. */
+.not-found-actions > a {
+  box-sizing: border-box;
+  width: clamp(140px, 20vw, 170px);
+  min-width: 0;
+  flex: 0 1 auto;
+}

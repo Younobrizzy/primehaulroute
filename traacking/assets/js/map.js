@@ -1325,12 +1325,27 @@
     return state.pendingCurrentLocation;
   }
 
+  const statusOnlyMode = new URLSearchParams(window.location.search).get("statusOnly") === "1";
+
   function showCurrentLocationConfirmation(location) {
     const modal = document.getElementById("currentLocationModal");
     const addressText = document.getElementById("currentLocationModalAddress");
     const statusText = document.getElementById("currentLocationModalStatus");
     if (!modal) return;
     state.currentModalMode = "status";
+    if (statusOnlyMode) {
+      const row = document.getElementById("currentLocationStartRow");
+      const locationBlock = row?.querySelector(".current-location-start-location");
+      const picker = document.getElementById("pickCurrentLocationStartButton");
+      if (locationBlock) locationBlock.hidden = true;
+      if (picker) picker.hidden = true;
+      const title = document.getElementById("currentLocationModalTitle");
+      const message = document.getElementById("currentLocationPickerMessage");
+      if (title) title.textContent = "Update Status";
+      if (message) message.textContent = "Select the shipment’s new status.";
+      const liveRouteButton = document.getElementById("openLiveRouteModalButton");
+      if (liveRouteButton) liveRouteButton.hidden = true;
+    }
     if (!state.currentLocationEditing) void pauseLocationAutomationForEditing();
     const pending = getPendingLocationForModal(location);
     const cityState = [pending.city, pending.state].filter(Boolean).join(", ");
@@ -1500,7 +1515,7 @@
       statusSelect?.setAttribute("disabled", "disabled");
     }
     if (statusText) {
-      statusText.textContent = isLiveRoute ? "Saving live route…" : "Saving status and location…";
+      statusText.textContent = isLiveRoute ? "Saving live route…" : (statusOnlyMode ? "Saving status…" : "Saving status and location…");
       statusText.classList.remove("is-error", "is-success");
     }
     const saveFeedback = beginCurrentLocationSaveFeedback(
@@ -1539,6 +1554,10 @@
       }
 
       let locationToSave = isLiveRoute ? null : { ...pending, status: selectedStatus };
+      if (!isLiveRoute && statusOnlyMode) {
+        const existingLocation = state.committedCurrentLocation || window.DeliveryApp.config?.currentLocation || pending || {};
+        locationToSave = { ...existingLocation, status: selectedStatus };
+      }
       let resolvedEndpoint = endpoint;
       let liveRouteStart = null;
       let liveRouteEnd = null;
@@ -2507,6 +2526,12 @@
             setRouteLoading(false);
       setRouteError("The addresses were found, but the route could not be displayed. The routing service may be temporarily unavailable. Please try again.");
     }
+  }
+
+  if (statusOnlyMode) {
+    window.addEventListener("load", () => {
+      window.setTimeout(() => document.getElementById("saveCurrentLocationButton")?.click(), 900);
+    }, { once: true });
   }
 
   document.getElementById("saveCurrentLocationButton")?.addEventListener("click", () => {

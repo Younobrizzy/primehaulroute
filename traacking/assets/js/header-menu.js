@@ -97,6 +97,11 @@ const updateHeaderAuthCtas = (user) => {
   });
 };
 
+// Keep the navigation current if authentication changes without a full page reload.
+window.addEventListener('authStateChanged', (event) => {
+  updateHeaderAuthCtas(event.detail || null);
+});
+
 if ((headerDashboardCtas.length || headerGetHelpLinks.length) && window.DeliveryApp.data?.onAuthStateChanged) {
   const initializeHeaderAuthCtas = () => {
     window.DeliveryApp.data.onAuthStateChanged(updateHeaderAuthCtas).catch((error) => {

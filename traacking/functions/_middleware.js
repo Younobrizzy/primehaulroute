@@ -45,10 +45,6 @@ function cleanSiteIdentity(value, fallback) {
   return cleaned || fallback;
 }
 
-function isPublicPage(path) {
-  return Object.hasOwn(PAGE_TITLES, path) && !["/access/", "/dashboard/", "/404.html/", "/offline.html/"].includes(path);
-}
-
 function getDefaultSettings() {
   return {
     setupComplete: false,
@@ -90,12 +86,12 @@ export async function onRequest(context) {
   // Asset metadata is optional for loader identity. Keep it isolated so a failed
   // asset metadata query cannot prevent title/branding from being server-rendered.
   let assetMetadata = {};
-  if (isPublicPage(pagePath)) {
-    try {
-      assetMetadata = await loadPublicAssetMetadataMap(env);
-    } catch (error) {
-      console.warn("Unable to load public site asset metadata.", error);
-    }
+  try {
+    // Logo and icon metadata are needed by page loaders. The manifest contains
+    // public asset metadata only, never image payloads.
+    assetMetadata = await loadPublicAssetMetadataMap(env);
+  } catch (error) {
+    console.warn("Unable to load public site asset metadata.", error);
   }
 
   const siteTitle = cleanSiteIdentity(settings.siteTitle, DEFAULT_SITE_TITLE);
@@ -108,11 +104,12 @@ export async function onRequest(context) {
   const iconMetadata = assetMetadata.siteIcon || null;
   const ogImageMetadata = assetMetadata.ogImage || null;
   const homeHeroUrl = buildPublicAssetUrl(url, "homeHero", assetMetadata.homeHero)
-    || new URL("/assets/images/home-hero-air-freight.jpg", url.origin).toString();
+    || new URL("/assets/images/home-hero-air-freight.jpg?nc=20261219", url.origin).toString();
   const trackTraceBackgroundUrl = buildPublicAssetUrl(url, "trackTraceBackground", assetMetadata.trackTraceBackground)
-    || new URL("/assets/images/track-trace-background.jpg", url.origin).toString();
+    || new URL("/assets/images/track-trace-background.jpg?nc=20261219", url.origin).toString();
   const logoUrl = buildPublicAssetUrl(url, "logo", logoMetadata);
   const iconUrl = buildPublicAssetUrl(url, "siteIcon", iconMetadata);
+  const brandMarkUrl = logoUrl || iconUrl;
   const ogImageUrl = buildPublicAssetUrl(url, "ogImage", ogImageMetadata);
 
   const rewriter = new HTMLRewriter()
@@ -138,22 +135,48 @@ export async function onRequest(context) {
         element.setAttribute("style", `${existingStyle}${paletteStyle}--site-home-hero-image:url(${JSON.stringify(homeHeroUrl)});--site-track-trace-background-image:url(${JSON.stringify(trackTraceBackgroundUrl)});`);
       }
     })
-    // Render the complete loader identity server-side. The browser never has to
-    // wait for site-config.js or the loader script to discover the site name.
+    // Render any uploaded brand mark and the complete text identity server-side.
+    // The browser never has to wait for site-config.js to discover the site name.
     .on("[data-page-loader]", {
       element(element) {
         element.removeAttribute("hidden");
-        element.setAttribute("aria-label", `Loading ${siteBranding}…`);
+        element.setAttribute("aria-label", logoUrl ? "Loading…" : `Loading ${siteBranding}…`);
+      }
+    })
+    .on(".page-loader-brand", {
+      element(element) {
+        const currentClass = String(element.getAttribute("class") || "page-loader-brand");
+        const classes = new Set(currentClass.split(/\s+/).filter(Boolean));
+        if (logoUrl) classes.add("has-custom-site-logo");
+        else classes.delete("has-custom-site-logo");
+        if (iconUrl && !logoUrl) classes.add("has-custom-site-icon");
+        else classes.delete("has-custom-site-icon");
+        element.setAttribute("class", [...classes].join(" "));
+      }
+    })
+    .on(".page-loader-brand img", {
+      element(element) {
+        element.setAttribute("data-site-icon", "");
+        element.setAttribute("data-site-logo-target", "");
+        if (brandMarkUrl) {
+          element.setAttribute("src", brandMarkUrl);
+          element.removeAttribute("hidden");
+        } else {
+          element.removeAttribute("src");
+          element.setAttribute("hidden", "");
+        }
       }
     })
     .on("[data-loader-title]", {
       element(element) {
         element.setInnerContent(siteTitle);
+        if (logoUrl) element.setAttribute("hidden", "");
+        else element.removeAttribute("hidden");
       }
     })
     .on("[data-loader-message]", {
       element(element) {
-        element.setInnerContent(`Loading ${siteBranding}…`);
+        element.setInnerContent(logoUrl ? "Loading…" : `Loading ${siteBranding}…`);
         element.removeAttribute("hidden");
       }
     })
@@ -192,6 +215,18 @@ export async function onRequest(context) {
         element.setAttribute("content", documentTitle);
       }
     })
+    .on('meta[property="og:image"]', {
+      element(element) {
+        if (ogImageUrl) element.setAttribute("content", ogImageUrl);
+        else element.remove();
+      }
+    })
+    .on('meta[name="twitter:image"]', {
+      element(element) {
+        if (ogImageUrl) element.setAttribute("content", ogImageUrl);
+        else element.remove();
+      }
+    })
     .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', {
       element(element) {
         if (siteDescription) element.setAttribute("content", siteDescription);
@@ -212,9 +247,6 @@ export async function onRequest(context) {
     })
     .on("head", {
       element(element) {
-        if (ogImageUrl) {
-          element.append(`<meta property="og:image" content="${escapeAttribute(ogImageUrl)}">`, { html: true });
-        }
         element.append(`<meta property="og:url" content="${escapeAttribute(url.toString())}">`, { html: true });
         if (pagePath === "/") {
           element.append(`<link rel="preload" as="image" href="${escapeAttribute(homeHeroUrl)}" fetchpriority="high">`, { html: true });

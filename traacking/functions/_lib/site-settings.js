@@ -126,6 +126,7 @@ export function buildPublicAssetUrl(requestUrl, key, metadata) {
   if (!metadata) return "";
   const url = new URL(`/api/public/assets/${encodeURIComponent(key)}`, requestUrl);
   url.searchParams.set("v", metadata.updatedAt || "1");
+  url.searchParams.set("nc", "20261219");
   return url.toString();
 }
 

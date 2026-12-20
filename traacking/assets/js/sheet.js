@@ -240,6 +240,7 @@
       imageFrame?.classList.add("loading");
       sheetImage.setAttribute("aria-busy", "true");
       const imageUrl = imageImages[currentImage];
+      const request = imageRequest;
       const cache = window.DeliveryApp?.imageCache;
       Promise.resolve(typeof cache?.resolve === "function" ? cache.resolve(imageUrl) : imageUrl)
         .then((resolvedUrl) => {

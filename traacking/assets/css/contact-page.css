@@ -500,3 +500,17 @@ body.contact-submission-success {
   display: none !important;
 }
 
+
+/* Equal sizing for the two links shown after a successful contact submission. */
+.contact-success-actions > a {
+  box-sizing: border-box;
+  width: clamp(170px, 22vw, 220px);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+@media (max-width: 640px) {
+  .contact-success-actions > a {
+    width: 100%;
+  }
+}

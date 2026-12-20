@@ -330,8 +330,14 @@
   async function loadDashboardShipments(options = {}) {
     return get(query("/shipments", { cursor: options.cursor }));
   }
+  async function loadPublicTestimonials(options = {}) {
+    return get(query("/public/testimonials", { cursor: options.cursor }));
+  }
   async function loadTestimonials(options) {
-    if (options === undefined || options === null) return get("/public/testimonials");
+    if (options === undefined || options === null) {
+      const page = await loadPublicTestimonials();
+      return Array.isArray(page?.records) ? page.records : [];
+    }
     return get(query("/testimonials", { cursor: options.cursor }));
   }
   async function loadArchives(options = {}) {
@@ -444,6 +450,7 @@
     updateTestimonial,
     loadDashboardShipments,
     loadTestimonials,
+    loadPublicTestimonials,
     loadArchives,
     getCachedDashboardPage,
     getOfflineDashboardPage,

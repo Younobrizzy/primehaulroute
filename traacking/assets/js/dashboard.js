@@ -90,6 +90,7 @@
   const siteAssetsPanel = document.getElementById("siteAssetsPanel");
   const siteAssetsForm = document.getElementById("siteAssetsForm");
   const siteAssetsSaveButton = document.getElementById("siteAssetsSaveButton");
+  const siteAssetsResetButton = document.getElementById("siteAssetsResetButton");
   const siteTitleField = document.getElementById("siteTitleField");
   const siteBrandingField = document.getElementById("siteBrandingField");
   const siteDescriptionField = document.getElementById("siteDescriptionField");
@@ -110,7 +111,6 @@
   const ogImagePreviewImage = document.getElementById("ogImagePreviewImage");
   const ogImagePreviewEmpty = document.getElementById("ogImagePreviewEmpty");
   const ogImageUploadButton = document.getElementById("ogImageUploadButton");
-  const ogImageRemoveButton = document.getElementById("ogImageRemoveButton");
   const ogImageNewPreviewImage = document.getElementById("ogImageNewPreviewImage");
   const ogImageNewPreviewEmpty = document.getElementById("ogImageNewPreviewEmpty");
   const ogImageDiscardButton = document.getElementById("ogImageDiscardButton");
@@ -121,7 +121,6 @@
   const discardPreferencesButton = document.querySelector("[data-save-preferences-discard]");
   const siteAssetInputFields = document.querySelectorAll("[data-site-asset-input]");
   const siteAssetPickButtons = document.querySelectorAll("[data-site-asset-pick]");
-  const siteAssetResetButtons = document.querySelectorAll("[data-site-asset-reset]");
   // Site asset inputs intentionally accept exactly one image per field.
   [logoField, ogImageField, ...Array.from(siteAssetInputFields)].filter(Boolean).forEach((input) => {
     input.multiple = false;
@@ -148,6 +147,13 @@
   const shipmentTrackingCopy = document.getElementById("shipmentTrackingCopy");
   const shipmentTrackingNotifyButton = document.getElementById("shipmentTrackingNotifyButton");
   const shipmentTrackingLocationButton = document.getElementById("shipmentTrackingLocationButton");
+  const shipmentCurrentStatusBadge = document.getElementById("shipmentCurrentStatusBadge");
+  const shipmentCurrentStatusLabel = document.getElementById("shipmentCurrentStatusLabel");
+  const shipmentCurrentStatusSkeleton = document.getElementById("shipmentCurrentStatusSkeleton");
+  const shipmentStatusUpdateModal = document.getElementById("shipmentStatusUpdateModal");
+  const shipmentStatusUpdateSelect = document.getElementById("shipmentStatusUpdateSelect");
+  const shipmentStatusUpdateMessage = document.getElementById("shipmentStatusUpdateMessage");
+  const shipmentStatusUpdateSaveButton = document.getElementById("shipmentStatusUpdateSaveButton");
   const testimonialForm = document.getElementById("testimonialForm");
   const discardCreatedTabModal = document.getElementById("discardCreatedTabModal");
   const discardCreatedTabButton = document.getElementById("discardCreatedTabButton");
@@ -230,11 +236,27 @@
   let isCompressingOgImage = false;
   let logoShouldClear = false;
   let ogImageShouldClear = false;
-  const siteAssetKeys = ["homeHero", "airFreightService", "trackTraceBackground", "oceanFreight", "roadFreight", "warehouseOperations", "petDelivery", "notFound", "siteIcon"];
+  const siteAssetKeys = ["logo", "homeHero", "airFreightService", "trackTraceBackground", "oceanFreight", "roadFreight", "warehouseOperations", "petDelivery", "notFound", "siteIcon"];
   const selectedSiteAssets = {};
   let savedSiteAssets = {};
   let siteAssetsLoaded = false;
   let siteAssetsLoading = false;
+
+  const hasSavedSiteAsset = (key) => Boolean(
+    String(savedSiteAssets[key] || (key === "logo" ? savedPreferences.logo : "") || "").trim()
+  );
+
+  const updateSiteAssetsResetButton = () => {
+    if (!siteAssetsResetButton) return;
+    const hasResettableSiteAsset = siteAssetKeys.some((key) => {
+      const hasPending = Object.prototype.hasOwnProperty.call(selectedSiteAssets, key);
+      if (hasSavedSiteAsset(key)) return !(hasPending && !selectedSiteAssets[key]?.dataUrl);
+      return hasPending && Boolean(selectedSiteAssets[key]?.dataUrl);
+    });
+    const hasResettableOgImage = (Boolean(savedOgImageDataUrl) && !ogImageShouldClear) || Boolean(selectedOgImage?.dataUrl);
+    const isBusy = siteAssetsLoading || Boolean(siteAssetsSaveButton?.disabled) || isCompressingLogo || isCompressingOgImage || Array.from(siteAssetInputFields).some((input) => input.disabled);
+    siteAssetsResetButton.disabled = !(hasResettableSiteAsset || hasResettableOgImage) || isBusy;
+  };
 
   // Turn each asset card into a side-by-side comparison: the saved image stays
   // visible on the left while a separate upload/preview field is shown on the right.
@@ -249,7 +271,6 @@
       const input = uploadField.querySelector(`[data-site-asset-input="${key}"]`);
       const pickerButton = uploadField.querySelector(`[data-site-asset-pick="${key}"]`);
       const fileName = uploadField.querySelector(`[data-site-asset-name="${key}"]`);
-      const resetButton = uploadField.querySelector(`[data-site-asset-reset="${key}"]`);
       if (!input || !pickerButton) return;
 
       const pair = document.createElement('div');
@@ -259,22 +280,15 @@
       currentColumn.className = 'site-asset-preview-column';
       const currentLabel = document.createElement('span');
       currentLabel.className = 'site-asset-preview-heading';
-      currentLabel.textContent = 'Current image';
+      currentLabel.textContent = key === 'logo' ? 'Current logo' : 'Current image';
       currentPreview.classList.add('site-asset-current-preview');
       currentColumn.append(currentLabel, currentPreview);
-
-      if (resetButton) {
-        resetButton.classList.add('site-asset-restore-default');
-        resetButton.textContent = 'Restore default';
-        resetButton.setAttribute('aria-label', `Restore default ${key === 'siteIcon' ? 'site icon' : 'image'}`);
-        currentColumn.append(resetButton);
-      }
 
       const newColumn = document.createElement('div');
       newColumn.className = 'site-asset-preview-column';
       const newLabel = document.createElement('span');
       newLabel.className = 'site-asset-preview-heading';
-      newLabel.textContent = 'New image';
+      newLabel.textContent = key === 'logo' ? 'New logo' : 'New image';
 
       const newPreview = document.createElement('div');
       newPreview.className = 'site-asset-preview site-asset-new-preview';
@@ -295,8 +309,8 @@
       emptyState.append(emptyText);
 
       pickerButton.classList.add('site-asset-new-pick');
-      pickerButton.textContent = key === 'siteIcon' ? 'Choose icon' : 'Choose image';
-      pickerButton.setAttribute('aria-label', `Choose new ${key === 'siteIcon' ? 'site icon' : 'image'}`);
+      pickerButton.textContent = key === 'logo' ? 'Choose logo' : (key === 'siteIcon' ? 'Choose icon' : 'Choose image');
+      pickerButton.setAttribute('aria-label', `Choose new ${key === 'logo' ? 'logo' : (key === 'siteIcon' ? 'site icon' : 'image')}`);
 
       if (fileName) {
         fileName.dataset.siteAssetNewName = key;
@@ -308,8 +322,8 @@
       removeButton.type = 'button';
       removeButton.className = 'site-asset-new-remove';
       removeButton.dataset.siteAssetRemovePending = key;
-      removeButton.setAttribute('aria-label', `Remove selected new ${key === 'siteIcon' ? 'site icon' : 'image'}`);
-      removeButton.title = 'Remove selected image';
+      removeButton.setAttribute('aria-label', `Remove selected new ${key === 'logo' ? 'logo' : (key === 'siteIcon' ? 'site icon' : 'image')}`);
+      removeButton.title = key === 'logo' ? 'Remove selected logo' : 'Remove selected image';
       removeButton.textContent = '×';
       removeButton.hidden = true;
 
@@ -322,7 +336,7 @@
       const arrow = document.createElement('span');
       arrow.className = 'site-asset-preview-arrow';
       arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = '→';
+      arrow.textContent = '⇄';
 
       pair.append(currentColumn, arrow, newColumn);
       mediaRow.replaceChildren(pair);
@@ -921,15 +935,15 @@
   const updateLogoField = () => {
     const pendingLogoClear = logoShouldClear;
     const savedLogo = typeof savedPreferences.logo === "string" ? savedPreferences.logo : "";
-    const previewSource = selectedLogo?.dataUrl || (!pendingLogoClear && savedLogo ? savedLogo : "../assets/favicon.svg");
+    const previewSource = selectedLogo?.dataUrl || (!pendingLogoClear && savedLogo ? savedLogo : "");
     const hasLogo = Boolean(selectedLogo || (hasSavedLogo && !pendingLogoClear));
     if (logoFileName) logoFileName.textContent = selectedLogo
       ? `${selectedLogo.name} · ${Math.ceil(selectedLogo.size / 1024)} KB`
-      : (hasLogo ? "Saved logo" : (pendingLogoClear ? "Will use default brand mark" : "No file selected"));
+      : (hasLogo ? "Saved logo" : (pendingLogoClear ? "Logo will be removed" : "No logo uploaded"));
     if (logoPreviewImage) setStablePreviewImage(logoPreviewImage, previewSource);
     if (logoPreviewLabel) logoPreviewLabel.textContent = selectedLogo
       ? "New logo selected"
-      : (hasLogo ? "Using custom logo" : "Using default brand mark");
+      : (hasLogo ? "Using custom logo" : (pendingLogoClear ? "Logo will be removed" : "No logo uploaded"));
     logoField?.closest(".logo-upload-field")?.classList.toggle("has-file", hasLogo || Boolean(selectedLogo));
   };
 
@@ -939,7 +953,6 @@
 
     const currentPreview = card.querySelector('.site-asset-current-preview img');
     const currentStatus = card.querySelector('.site-asset-current-preview .site-asset-preview-label');
-    const resetButton = card.querySelector(`[data-site-asset-reset="${key}"]`);
     const newPreview = card.querySelector(`[data-site-asset-new-preview="${key}"]`);
     const newImage = card.querySelector(`[data-site-asset-new-image="${key}"]`);
     const emptyState = newPreview?.querySelector('.site-asset-new-empty');
@@ -972,29 +985,31 @@
     }
     if (currentStatus) {
       currentStatus.textContent = savedDataUrl
-        ? 'Saved image'
-        : (key === 'siteIcon' ? 'Default site icon' : 'Default image');
+        ? (key === 'logo' ? 'Saved logo' : 'Saved image')
+        : (key === 'logo' ? 'No logo uploaded' : (key === 'siteIcon' ? 'Default site icon' : 'Default image'));
     }
     card.classList.toggle('has-custom-asset', Boolean(savedDataUrl));
 
-    // The right-hand field previews only the pending replacement (or a staged
-    // restore-to-default). Its × button discards that pending change without
-    // touching the saved image on the left.
+    // The right-hand field previews only the pending replacement or removal.
+    // Its × button discards that pending change without touching the saved image.
     if (hasPending) {
       const nextSource = pendingAsset?.dataUrl || defaultSource;
       if (newImage) {
         newImage.hidden = !nextSource;
         setStablePreviewImage(newImage, nextSource);
       }
-      if (emptyState) emptyState.hidden = true;
+      if (emptyState) {
+        emptyState.hidden = Boolean(nextSource);
+        if (!nextSource) emptyState.textContent = key === 'logo' ? 'No logo will be used' : 'No preview available';
+      }
       if (removeButton) removeButton.hidden = false;
       if (fileName) {
         fileName.hidden = false;
         fileName.textContent = pendingAsset?.dataUrl
           ? (pendingAsset.name || 'New image selected')
-          : 'Default image will be restored';
+          : (key === 'logo' ? 'Logo will be removed' : (defaultSource ? 'Default image will be restored' : 'Image will be removed'));
       }
-      if (pickerButton) pickerButton.textContent = 'Change image';
+      if (pickerButton) pickerButton.textContent = key === 'logo' ? 'Change logo' : 'Change image';
     } else {
       if (newImage) {
         newImage.hidden = true;
@@ -1006,15 +1021,16 @@
         fileName.hidden = true;
         fileName.textContent = 'No new image selected';
       }
-      if (pickerButton) pickerButton.textContent = key === 'siteIcon' ? 'Choose icon' : 'Choose image';
+      if (pickerButton) pickerButton.textContent = key === 'logo' ? 'Choose logo' : (key === 'siteIcon' ? 'Choose icon' : 'Choose image');
     }
 
-    if (resetButton) {
-      resetButton.disabled = !savedDataUrl || (hasPending && !pendingAsset?.dataUrl);
-    }
+    updateSiteAssetsResetButton();
   };
 
-  const updateAllSiteAssetCards = () => siteAssetKeys.forEach(updateSiteAssetCard);
+  const updateAllSiteAssetCards = () => {
+    siteAssetKeys.forEach(updateSiteAssetCard);
+    updateSiteAssetsResetButton();
+  };
 
   const validateAssetSourceFile = (file) => {
     if (!file) throw new Error("Choose one image to continue.");
@@ -1046,16 +1062,6 @@
     });
   });
 
-  siteAssetResetButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const key = button.dataset.siteAssetReset;
-      if (!siteAssetKeys.includes(key)) return;
-      selectedSiteAssets[key] = null;
-      const input = document.querySelector(`[data-site-asset-input="${key}"]`);
-      if (input) input.value = "";
-      updateSiteAssetCard(key);
-    });
-  });
 
   document.querySelectorAll('[data-site-asset-remove-pending]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -1090,6 +1096,7 @@
       const status = card?.querySelector(`[data-site-asset-new-name="${key}"]`);
       if (status) { status.hidden = false; status.textContent = "Processing image..."; }
       input.disabled = true;
+      updateSiteAssetsResetButton();
       try {
         selectedSiteAssets[key] = await readSiteAssetFile(file, key);
         updateSiteAssetCard(key);
@@ -1180,14 +1187,16 @@
   const updateOgImageField = () => {
     const hasSavedImage = Boolean(savedOgImageDataUrl);
     const hasNewImage = Boolean(selectedOgImage?.dataUrl);
+    const currentOgImage = savedOgImageDataUrl;
 
-    // Keep the saved image in the Current column until the save is confirmed.
+    // Keep the last saved image visible until a pending removal is confirmed;
+    // no bundled social-sharing image is used when the field is empty.
     if (ogImagePreviewImage) {
-      setStablePreviewImage(ogImagePreviewImage, hasSavedImage ? savedOgImageDataUrl : "");
+      setStablePreviewImage(ogImagePreviewImage, currentOgImage);
     }
-    ogImagePreview?.classList.toggle("has-image", hasSavedImage);
+    ogImagePreview?.classList.toggle("has-image", Boolean(currentOgImage));
     if (ogImagePreviewEmpty) {
-      ogImagePreviewEmpty.textContent = hasSavedImage ? "" : "No saved OG image";
+      ogImagePreviewEmpty.textContent = hasSavedImage ? "" : "No social-sharing image uploaded";
     }
 
     if (ogImageNewPreviewImage) {
@@ -1196,7 +1205,9 @@
     }
     if (ogImageNewPreviewEmpty) {
       ogImageNewPreviewEmpty.hidden = hasNewImage;
-      ogImageNewPreviewEmpty.textContent = isCompressingOgImage ? "Processing image..." : "No new image selected";
+      ogImageNewPreviewEmpty.textContent = isCompressingOgImage
+        ? "Processing image..."
+        : (ogImageShouldClear ? "Image will be removed" : "No new image selected");
     }
     if (ogImageFileName) {
       ogImageFileName.hidden = !hasNewImage && !isCompressingOgImage;
@@ -1205,16 +1216,15 @@
         : (selectedOgImage?.name || "No new image selected");
     }
     if (ogImageDiscardButton) {
-      ogImageDiscardButton.hidden = !hasNewImage || isCompressingOgImage;
+      ogImageDiscardButton.hidden = (!hasNewImage && !ogImageShouldClear) || isCompressingOgImage;
+      ogImageDiscardButton.setAttribute("aria-label", ogImageShouldClear ? "Cancel image reset" : "Remove selected new social sharing image");
+      ogImageDiscardButton.title = ogImageShouldClear ? "Cancel image reset" : "Remove selected image";
     }
     if (ogImageUploadButton) {
       ogImageUploadButton.textContent = hasNewImage ? "Change image" : "Choose image";
     }
     ogImageUploadField?.classList.toggle("has-file", hasNewImage && !isCompressingOgImage);
-    if (ogImageRemoveButton) {
-      ogImageRemoveButton.disabled = !hasSavedImage || ogImageShouldClear || isCompressingOgImage;
-      ogImageRemoveButton.textContent = ogImageShouldClear ? "Removal staged" : "Remove current image";
-    }
+    updateSiteAssetsResetButton();
   };
 
   ogImageUploadButton?.addEventListener("click", () => ogImageField?.click());
@@ -1251,17 +1261,11 @@
     }
   });
 
-  ogImageRemoveButton?.addEventListener("click", () => {
-    if (isCompressingOgImage) return;
-    selectedOgImage = null;
-    ogImageShouldClear = true;
-    if (ogImageField) ogImageField.value = "";
-    updateOgImageField();
-  });
 
   ogImageDiscardButton?.addEventListener("click", () => {
     if (isCompressingOgImage) return;
     selectedOgImage = null;
+    ogImageShouldClear = false;
     if (ogImageField) ogImageField.value = "";
     updateOgImageField();
   });
@@ -3067,8 +3071,35 @@
       siteAssetsLoading = false;
       siteAssetsPanel?.removeAttribute("aria-busy");
       siteAssetsForm?.classList.remove("is-loading");
+      updateSiteAssetsResetButton();
     }
   };
+
+  const resetAllSiteAssets = () => {
+    if (isCompressingLogo || isCompressingOgImage || Array.from(siteAssetInputFields).some((input) => input.disabled)) return;
+
+    siteAssetKeys.forEach((key) => {
+      const input = document.querySelector(`[data-site-asset-input="${key}"]`);
+      if (input) input.value = "";
+      if (hasSavedSiteAsset(key)) selectedSiteAssets[key] = null;
+      else delete selectedSiteAssets[key];
+    });
+
+    // Keep the legacy logo flags clear; the active Assets field is staged
+    // through selectedSiteAssets like the other image fields.
+    selectedLogo = null;
+    logoShouldClear = false;
+    if (ogImageField) ogImageField.value = "";
+    selectedOgImage = null;
+    ogImageShouldClear = Boolean(savedOgImageDataUrl);
+
+    updateAllSiteAssetCards();
+    updateOgImageField();
+    updateSiteAssetsResetButton();
+    showDashboardNotice("Site asset resets staged. Save site assets to apply.", 2800);
+  };
+
+  siteAssetsResetButton?.addEventListener("click", resetAllSiteAssets);
 
   const saveSiteAssets = async () => {
     if (!siteAssetsForm || !siteAssetsSaveButton) return;
@@ -3083,6 +3114,7 @@
     siteAssetsSaveButton.classList.add("is-loading");
     siteAssetsSaveButton.setAttribute("aria-busy", "true");
     siteAssetsSaveButton.textContent = "Saving...";
+    updateSiteAssetsResetButton();
     try {
       const tasks = [];
       if (selectedLogo?.dataUrl) { tasks.push(window.DeliveryApp.data.savePreferenceLogo(selectedLogo)); }
@@ -3125,6 +3157,7 @@
         siteAssetsSaveButton.disabled = false;
         siteAssetsSaveButton.classList.remove("is-loading");
         siteAssetsSaveButton.removeAttribute("aria-busy");
+        updateSiteAssetsResetButton();
       }, 1200);
     } catch (error) {
       console.error("Site assets could not be saved:", error);
@@ -3132,6 +3165,7 @@
       siteAssetsSaveButton.disabled = false;
       siteAssetsSaveButton.classList.remove("is-loading");
       siteAssetsSaveButton.removeAttribute("aria-busy");
+      updateSiteAssetsResetButton();
     }
   };
 
@@ -3391,6 +3425,8 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setSidebarOpen(false);
     if (event.key === "Escape" && shipmentSelectionActionModal?.classList.contains("is-open")) closeShipmentSelectionActionModal();
+    if (event.key === "Escape" && shipmentLocationActionModal?.classList.contains("is-open")) closeShipmentLocationActionModal();
+    if (event.key === "Escape" && shipmentStatusUpdateModal?.classList.contains("is-open") && !shipmentStatusUpdateSaveButton?.disabled) closeShipmentStatusUpdateModal();
   });
 
   const saveDashboardTab = (state) => {
@@ -3471,8 +3507,31 @@
   };
 
   const dataTabPages = new Map();
+  const dataTabPagination = new Map();
   const inFlightPreviews = new Map();
   const reloadAfterDataLoad = new Set();
+
+  const getDataTabPagination = (tabName) => {
+    if (!dataTabPagination.has(tabName)) {
+      dataTabPagination.set(tabName, { pageIndex: 0, cursors: [null] });
+    }
+    return dataTabPagination.get(tabName);
+  };
+
+  const navigateDataTabPage = (tabName, direction) => {
+    if (loadingDataTabs.has(tabName)) return;
+    const pagination = getDataTabPagination(tabName);
+    const page = dataTabPages.get(tabName);
+    const nextPageIndex = pagination.pageIndex + (direction === "next" ? 1 : -1);
+    if (nextPageIndex < 0) return;
+    if (direction === "next" && !page?.hasMore) return;
+    const cursor = pagination.cursors[nextPageIndex];
+    if (direction === "next" && (cursor === undefined || cursor === null)) return;
+    void loadDataTab(tabName, false, null, true, {
+      pageIndex: nextPageIndex,
+      cursor: cursor ?? null
+    });
+  };
 
   const renderInFlightPreview = (tabName, record) => {
     const page = dataTabPages.get(tabName) || { records: [], cursor: null, hasMore: false };
@@ -4166,6 +4225,37 @@
     return element;
   };
 
+  const renderDataPagination = (tabName, hasMore) => {
+    const pagination = getDataTabPagination(tabName);
+    if (pagination.pageIndex === 0 && !hasMore) return null;
+
+    const nav = document.createElement("nav");
+    nav.className = "dashboard-data-pagination";
+    nav.setAttribute("aria-label", `${tabName} pagination`);
+
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.className = "dashboard-pagination-button";
+    previous.textContent = "Previous";
+    previous.disabled = pagination.pageIndex === 0;
+    previous.addEventListener("click", () => navigateDataTabPage(tabName, "previous"));
+
+    const currentPage = document.createElement("span");
+    currentPage.className = "dashboard-pagination-current";
+    currentPage.textContent = `Page ${pagination.pageIndex + 1}`;
+    currentPage.setAttribute("aria-current", "page");
+
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "dashboard-pagination-button dashboard-pagination-next";
+    next.textContent = "Next";
+    next.disabled = !hasMore;
+    next.addEventListener("click", () => navigateDataTabPage(tabName, "next"));
+
+    nav.append(previous, currentPage, next);
+    return nav;
+  };
+
   const renderDataCards = (tabName, records, emptyMessage, hasMore) => {
     const config = dataTabs[tabName];
     const list = config?.list;
@@ -4178,22 +4268,17 @@
       message.textContent = emptyMessage;
       emptyCard.append(message);
       list.append(emptyCard);
-      return;
+    } else {
+      list.append(...records.map((record) => createDataCard(
+        config.card(record),
+        config.edit ? () => config.edit(record) : null,
+        { tabName, record }
+      )));
+      applyDataCardHighlight();
     }
-    list.append(...records.map((record) => createDataCard(
-      config.card(record),
-      config.edit ? () => config.edit(record) : null,
-      { tabName, record }
-    )));
-    applyDataCardHighlight();
-    if (hasMore) {
-      const loadMore = document.createElement("button");
-      loadMore.className = "dashboard-load-more";
-      loadMore.type = "button";
-      loadMore.textContent = "Load more";
-      loadMore.addEventListener("click", () => void loadDataTab(tabName, true, loadMore));
-      list.append(loadMore);
-    }
+
+    const pagination = renderDataPagination(tabName, Boolean(hasMore));
+    if (pagination) list.append(pagination);
   };
 
   const renderLoadingSkeletons = (config) => {
@@ -4251,16 +4336,24 @@
     list.append(errorState);
   };
 
-  const loadDataTab = async (tabName, append = false, loadMoreButton = null, showLoadingState = true) => {
+  const loadDataTab = async (tabName, append = false, loadMoreButton = null, showLoadingState = true, pageNavigation = null) => {
     const config = dataTabs[tabName];
     if (!config) return;
     if (loadingDataTabs.has(tabName)) {
       if (!append) reloadAfterDataLoad.add(tabName);
       return;
     }
+    const paginationState = getDataTabPagination(tabName);
+    const requestedPageIndex = Number.isInteger(pageNavigation?.pageIndex)
+      ? Math.max(0, pageNavigation.pageIndex)
+      : (append ? paginationState.pageIndex + 1 : 0);
+    const requestedCursor = pageNavigation && Object.hasOwn(pageNavigation, "cursor")
+      ? pageNavigation.cursor
+      : (append ? (dataTabPages.get(tabName)?.cursor ?? null) : null);
+    const isPageChange = requestedPageIndex !== paginationState.pageIndex;
     loadingDataTabs.add(tabName);
     const dataActionRevisionAtLoadStart = localDataActionRevision;
-    const existingPage = !append ? dataTabPages.get(tabName) : null;
+    const existingPage = !append && !isPageChange ? dataTabPages.get(tabName) : null;
     const hasExistingPage = Array.isArray(existingPage?.records);
     let hasRenderedCachedPage = hasExistingPage;
     let skeletonTimer = null;
@@ -4309,6 +4402,10 @@
               cursor: cachedPage.cursor ?? null,
               hasMore: Boolean(cachedPage.hasMore)
             });
+            const cachedPagination = getDataTabPagination(tabName);
+            cachedPagination.pageIndex = 0;
+            cachedPagination.cursors = [null];
+            if (cachedPage.hasMore && cachedPage.cursor != null) cachedPagination.cursors[1] = cachedPage.cursor;
             hasRenderedCachedPage = true;
             if (skeletonTimer !== null) {
               window.clearTimeout(skeletonTimer);
@@ -4323,10 +4420,9 @@
         }
       }
 
-      const currentPage = append ? dataTabPages.get(tabName) : null;
-      const page = await config.load({ cursor: currentPage?.cursor });
+      const page = await config.load({ cursor: requestedCursor });
       const returnedRecords = Array.isArray(page?.records) ? page.records : [];
-      const serverRecords = append ? [...(currentPage?.records || []), ...returnedRecords] : returnedRecords;
+      const serverRecords = returnedRecords;
       const previews = [...inFlightPreviews.values()].filter((entry) => entry.tabName === tabName).map((entry) => entry.record);
       const previewIds = new Set(previews.map((record) => String(record.id)));
       const baseRecords = [...previews, ...serverRecords.filter((record) => !previewIds.has(String(record.id)))];
@@ -4340,6 +4436,12 @@
         true
       );
       dataTabPages.set(tabName, { records, cursor: page?.cursor ?? null, hasMore: Boolean(page?.hasMore) });
+      paginationState.pageIndex = requestedPageIndex;
+      paginationState.cursors.length = requestedPageIndex + 1;
+      paginationState.cursors[requestedPageIndex] = requestedCursor ?? null;
+      if (page?.hasMore && page?.cursor != null) {
+        paginationState.cursors[requestedPageIndex + 1] = page.cursor;
+      }
       hasRenderedCachedPage = true;
       renderDataCards(tabName, records, config.emptyMessage, Boolean(page?.hasMore));
     } catch (error) {
@@ -4513,6 +4615,18 @@
     }
   };
 
+  const setShipmentStatusBadge = (statusValue) => {
+    if (!shipmentCurrentStatusBadge || !shipmentCurrentStatusLabel) return;
+    const status = String(statusValue || "Pending").trim() || "Pending";
+    const statusKey = status.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pending";
+    shipmentCurrentStatusLabel.textContent = status;
+    shipmentCurrentStatusLabel.title = status;
+    shipmentCurrentStatusBadge.dataset.status = statusKey;
+    shipmentCurrentStatusBadge.setAttribute("aria-label", `Current shipment status: ${status}`);
+    shipmentCurrentStatusBadge.title = status;
+    shipmentCurrentStatusBadge.hidden = false;
+  };
+
   const setShipmentTrackingCard = (trackingId, visible = false, loading = false) => {
     if (!shipmentTrackingCard || !shipmentTrackingNumber) return;
     const normalizedId = String(trackingId || "").trim();
@@ -4543,6 +4657,10 @@
       shipmentTrackingLocationButton.toggleAttribute("disabled", !canOpenMap);
     }
     shipmentTrackingNumber.textContent = normalizedId || "—";
+    const currentStatus = editingRecord?.status || editingRecord?.currentLocation?.status || "Pending";
+    if (shipmentCurrentStatusSkeleton) shipmentCurrentStatusSkeleton.hidden = !isLoading;
+    if (visible && normalizedId && !loading) setShipmentStatusBadge(currentStatus);
+    else if (shipmentCurrentStatusBadge) shipmentCurrentStatusBadge.hidden = true;
     shipmentTrackingCard.hidden = !visible || !normalizedId;
     shipmentTrackingCopy?.toggleAttribute("disabled", loading || !normalizedId);
   };
@@ -4594,7 +4712,7 @@
     );
   };
 
-  const openShipmentMapView = (shipmentId = editingRecord?.id, { pushHistory = true } = {}) => {
+  const openShipmentMapView = (shipmentId = editingRecord?.id, { pushHistory = true, statusOnly = false } = {}) => {
     const id = String(shipmentId || "").trim();
     if (!id || !editingRecord || editingRecord.type !== "Shipment" || /^(?:pending-|saving-)/i.test(id)) {
       showDashboardNotice("The shipment map is available after the shipment has synced.", 3200);
@@ -4614,11 +4732,14 @@
     if (dashboardTitle) dashboardTitle.textContent = "Shipment Map";
     dashboardCreateFab && (dashboardCreateFab.hidden = true);
 
-    if (shipmentMapFrame && shipmentMapFrameShipmentId !== id) {
+    const requestedMapMode = statusOnly ? "status" : "map";
+    if (shipmentMapFrame && (shipmentMapFrameShipmentId !== id || shipmentMapFrame.dataset.mode !== requestedMapMode)) {
       const mapUrl = new URL("../track-trace/", window.location.href);
       mapUrl.searchParams.set("id", id);
       mapUrl.searchParams.set("dashboardMap", "1");
+      if (statusOnly) mapUrl.searchParams.set("statusOnly", "1");
       shipmentMapFrameShipmentId = id;
+      shipmentMapFrame.dataset.mode = requestedMapMode;
       shipmentMapFrameLoaded = false;
       // Replace the nested document's current entry. Otherwise browsers may
       // consume Back on an iframe navigation instead of returning to the form.
@@ -4635,10 +4756,129 @@
     });
   };
 
+  const shipmentLocationActionModal = document.getElementById("shipmentLocationActionModal");
+  const closeShipmentLocationActionModal = () => {
+    shipmentLocationActionModal?.classList.remove("is-open");
+    shipmentLocationActionModal?.setAttribute("aria-hidden", "true");
+  };
   shipmentTrackingLocationButton?.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
     if (shipmentTrackingLocationButton.disabled) return;
+    shipmentLocationActionModal?.classList.add("is-open");
+    shipmentLocationActionModal?.setAttribute("aria-hidden", "false");
+  });
+  shipmentLocationActionModal?.querySelectorAll("[data-shipment-location-action-close]").forEach((button) => button.addEventListener("click", closeShipmentLocationActionModal));
+  const openShipmentStatusUpdateModal = () => {
+    if (!shipmentStatusUpdateModal || !editingRecord || editingRecord.type !== "Shipment") return;
+    const currentStatus = String(editingRecord.status || editingRecord.currentLocation?.status || "Pending").trim() || "Pending";
+    if (shipmentStatusUpdateSelect) {
+      const matchingOption = Array.from(shipmentStatusUpdateSelect.options).find((option) => option.value.toLowerCase() === currentStatus.toLowerCase());
+      if (!matchingOption && currentStatus) {
+        const option = document.createElement("option");
+        option.value = currentStatus;
+        option.textContent = currentStatus;
+        shipmentStatusUpdateSelect.append(option);
+      }
+      shipmentStatusUpdateSelect.value = matchingOption?.value || currentStatus;
+      shipmentStatusUpdateSelect.disabled = false;
+    }
+    if (shipmentStatusUpdateMessage) {
+      shipmentStatusUpdateMessage.textContent = "";
+      shipmentStatusUpdateMessage.classList.remove("is-error", "is-success");
+    }
+    if (shipmentStatusUpdateSaveButton) {
+      shipmentStatusUpdateSaveButton.disabled = false;
+      shipmentStatusUpdateSaveButton.textContent = "Save status";
+    }
+    shipmentStatusUpdateModal.classList.add("is-open");
+    shipmentStatusUpdateModal.setAttribute("aria-hidden", "false");
+    window.requestAnimationFrame(() => shipmentStatusUpdateSelect?.focus());
+  };
+  const closeShipmentStatusUpdateModal = () => {
+    shipmentStatusUpdateModal?.classList.remove("is-open");
+    shipmentStatusUpdateModal?.setAttribute("aria-hidden", "true");
+    if (shipmentStatusUpdateMessage) {
+      shipmentStatusUpdateMessage.textContent = "";
+      shipmentStatusUpdateMessage.classList.remove("is-error", "is-success");
+    }
+  };
+  shipmentStatusUpdateModal?.querySelectorAll("[data-shipment-status-update-close]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (shipmentStatusUpdateSaveButton?.disabled) return;
+      closeShipmentStatusUpdateModal();
+    });
+  });
+  document.getElementById("shipmentUpdateStatusOption")?.addEventListener("click", () => {
+    closeShipmentLocationActionModal();
+    openShipmentStatusUpdateModal();
+  });
+  shipmentStatusUpdateSaveButton?.addEventListener("click", async () => {
+    const shipmentId = String(editingRecord?.id || "").trim();
+    const selectedStatus = String(shipmentStatusUpdateSelect?.value || "").trim();
+    if (!shipmentId || editingRecord?.type !== "Shipment") {
+      if (shipmentStatusUpdateMessage) {
+        shipmentStatusUpdateMessage.textContent = "Open a saved shipment before updating its status.";
+        shipmentStatusUpdateMessage.classList.add("is-error");
+      }
+      return;
+    }
+    if (!selectedStatus) {
+      if (shipmentStatusUpdateMessage) {
+        shipmentStatusUpdateMessage.textContent = "Select a shipment status.";
+        shipmentStatusUpdateMessage.classList.add("is-error");
+      }
+      return;
+    }
+    const saveId = shipmentId;
+    shipmentStatusUpdateSaveButton.disabled = true;
+    shipmentStatusUpdateSaveButton.textContent = "Saving…";
+    if (shipmentStatusUpdateSelect) shipmentStatusUpdateSelect.disabled = true;
+    if (shipmentStatusUpdateMessage) {
+      shipmentStatusUpdateMessage.textContent = "Saving shipment status…";
+      shipmentStatusUpdateMessage.classList.remove("is-error", "is-success");
+    }
+    try {
+      const saved = await window.DeliveryApp.data.updateShipment(saveId, { status: selectedStatus });
+      if (editingRecord?.type === "Shipment" && String(editingRecord.id) === saveId) {
+        editingRecord = {
+          ...editingRecord,
+          ...saved,
+          status: selectedStatus,
+          currentLocation: saved?.currentLocation || (editingRecord.currentLocation
+            ? { ...editingRecord.currentLocation, status: selectedStatus }
+            : editingRecord.currentLocation)
+        };
+        setShipmentStatusBadge(selectedStatus);
+      }
+      const dashboardPageData = dataTabPages.get("Dashboard");
+      if (dashboardPageData?.records) {
+        dashboardPageData.records = dashboardPageData.records.map((record) => String(record.id) === saveId
+          ? { ...record, ...saved, status: selectedStatus }
+          : record);
+        dataTabPages.set("Dashboard", dashboardPageData);
+      }
+      if (shipmentStatusUpdateMessage) {
+        shipmentStatusUpdateMessage.textContent = "Shipment status updated.";
+        shipmentStatusUpdateMessage.classList.add("is-success");
+      }
+      closeShipmentStatusUpdateModal();
+      showDashboardNotice("Shipment status updated.", 2200);
+      // Refresh the list in the background without leaving or resetting the edit form.
+      void loadDataTab("Dashboard", false, null, false);
+    } catch (error) {
+      if (shipmentStatusUpdateMessage) {
+        shipmentStatusUpdateMessage.textContent = error?.message || "Could not update shipment status. Try again.";
+        shipmentStatusUpdateMessage.classList.add("is-error");
+      }
+    } finally {
+      shipmentStatusUpdateSaveButton.disabled = false;
+      shipmentStatusUpdateSaveButton.textContent = "Save status";
+      if (shipmentStatusUpdateSelect) shipmentStatusUpdateSelect.disabled = false;
+    }
+  });
+  document.getElementById("shipmentUpdateMapOption")?.addEventListener("click", () => {
+    closeShipmentLocationActionModal();
     openShipmentMapView();
   });
   shipmentMapFrame?.addEventListener("load", () => {
@@ -4771,6 +5011,7 @@
     const messageSentAt = String(contact?.messageSentAt || data.messageSentAt || editingRecord?.messageSentAt || "");
     const messageSent = Boolean(contact?.messageSent || data.messageSent || messageSentAt || editingRecord?.messageSent);
     editingRecord = { ...(editingRecord || {}), ...data, messageSent, messageSentAt, id: String(shipmentId), type: "Shipment" };
+    setShipmentStatusBadge(editingRecord.status || editingRecord.currentLocation?.status || "Pending");
     if (createdTabMessage) createdTabMessage.textContent = "";
     captureCreatedTabState();
   };

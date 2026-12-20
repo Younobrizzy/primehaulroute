@@ -2941,3 +2941,20 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
     padding-bottom: clamp(8px, 1.5vh, 14px);
   }
 }
+
+/* Status-only shipment updates omit all map-location controls. */
+#currentLocationStartRow .current-location-start-location[hidden],
+#pickCurrentLocationStartButton[hidden],
+#openLiveRouteModalButton[hidden] {
+  display: none !important;
+}
+
+
+/* Equal-width confirm/cancel controls in the location and live-route modals. */
+.current-location-modal-actions #cancelCurrentLocationButton,
+.current-location-modal-actions #confirmCurrentLocationButton {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+}

@@ -172,15 +172,15 @@
   const originalHomeTaglines = new WeakMap();
 
   const defaultAssetPaths = {
-    homeHero: "/assets/images/home-hero-air-freight.jpg",
-    airFreightService: "/assets/images/air-freight-service.jpg",
-    trackTraceBackground: "/assets/images/track-trace-background.jpg",
-    oceanFreight: "/assets/images/home-ocean-freight.jpg",
-    roadFreight: "/assets/images/home-road-freight.jpg",
-    warehouseOperations: "/assets/images/home-warehouse-operations.jpg",
-    petDelivery: "/assets/images/pet-delivery-illustration.svg",
-    notFound: "/assets/images/route-not-found.svg",
-    siteIcon: "/assets/favicon.svg"
+    homeHero: "/assets/images/home-hero-air-freight.jpg?nc=20261219",
+    airFreightService: "/assets/images/air-freight-service.jpg?nc=20261219",
+    trackTraceBackground: "/assets/images/track-trace-background.jpg?nc=20261219",
+    oceanFreight: "/assets/images/home-ocean-freight.jpg?nc=20261219",
+    roadFreight: "/assets/images/home-road-freight.jpg?nc=20261219",
+    warehouseOperations: "/assets/images/home-warehouse-operations.jpg?nc=20261219",
+    petDelivery: "/assets/images/pet-delivery-illustration.svg?nc=20261219",
+    notFound: "/assets/images/route-not-found.svg?nc=20261219",
+    siteIcon: "/assets/favicon.svg?brand=20261220-site-icon-v2"
   };
 
   const replaceBrandName = (value, siteTitle) => String(value ?? "")
@@ -242,7 +242,7 @@
   };
 
   const getRequestedSiteAssetKeys = () => {
-    const keys = new Set(["siteIcon"]);
+    const keys = new Set(["logo", "siteIcon"]);
     document.querySelectorAll("[data-site-asset]").forEach((image) => {
       const key = image.dataset.siteAsset;
       if (defaultAssetPaths[key]) keys.add(key);
@@ -276,11 +276,20 @@
 
     const customSiteIcon = String(normalized.siteIcon || "").trim();
     const siteIcon = String(customSiteIcon || defaultAssetPaths.siteIcon).trim();
+    const activeSiteLogo = Object.prototype.hasOwnProperty.call(normalized, "logo")
+      ? String(normalized.logo || "").trim()
+      : String(htmlElement.dataset.siteLogo || "").trim();
+    htmlElement.dataset.siteLogo = activeSiteLogo;
+    htmlElement.dataset.siteIcon = siteIcon;
     document.querySelectorAll(".site-footer-brand").forEach((brand) => {
-      brand.classList.toggle("has-custom-site-icon", Boolean(customSiteIcon));
+      brand.classList.toggle("has-custom-site-icon", Boolean(siteIcon && !activeSiteLogo));
+      brand.classList.toggle("has-custom-site-logo", Boolean(activeSiteLogo));
     });
     const defaultIconUrl = new URL(defaultAssetPaths.siteIcon, window.location.origin).href;
     document.querySelectorAll("[data-site-icon]").forEach((image) => {
+      // Brand-mark images are handled below so a default favicon never flashes
+      // in place of an uploaded logo or icon while it is being preloaded.
+      if (image.hasAttribute("data-site-logo-target")) return;
       if (!image.dataset.siteIconDefaultSrc) {
         image.dataset.siteIconDefaultSrc = defaultIconUrl;
       }
@@ -298,6 +307,29 @@
       if (siteIcon && mimeType) link.type = mimeType;
       else if (siteIcon) link.removeAttribute("type");
       else link.type = "image/svg+xml";
+    });
+
+    const siteLogoTargets = document.querySelectorAll("[data-site-logo-target]");
+    siteLogoTargets.forEach((image) => {
+      const nextBrandImage = activeSiteLogo || siteIcon;
+      image.hidden = !nextBrandImage;
+      const mark = image.closest("[data-site-brand-mark]");
+      if (mark) mark.hidden = !nextBrandImage;
+      if (nextBrandImage) applyImageSourceWhenReady(image, nextBrandImage);
+      else {
+        image.removeAttribute("src");
+        delete image.dataset.pendingSiteAssetSrc;
+      }
+    });
+    document.querySelectorAll("[data-site-branding-text], [data-loader-title]").forEach((element) => {
+      element.hidden = Boolean(activeSiteLogo);
+    });
+    document.querySelectorAll("[data-loader-message]").forEach((element) => {
+      element.textContent = activeSiteLogo ? "Loading…" : `Loading ${String(htmlElement.dataset.siteBranding || "").trim()}…`;
+    });
+    document.querySelectorAll(".logistics-brand, .site-footer-brand, .page-loader-brand").forEach((brand) => {
+      brand.classList.toggle("has-custom-site-logo", Boolean(activeSiteLogo));
+      brand.classList.toggle("has-custom-site-icon", Boolean(siteIcon && !activeSiteLogo));
     });
 
     window.DeliveryApp.siteAssets = { ...normalized };
@@ -368,6 +400,9 @@
     });
     if (siteOgImage) {
       ensureMeta('meta[property="og:image"]', "content", siteOgImage);
+      ensureMeta('meta[name="twitter:image"]', "content", siteOgImage);
+    } else {
+      document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]').forEach((meta) => meta.remove());
     }
 
     window.DeliveryApp.siteConfig = {
@@ -391,8 +426,9 @@
     const initialConfig = hasServerRenderedConfig ? serverRenderedConfig : {};
     applySiteConfig(initialConfig);
     // Arm lazy image loading immediately, using server-rendered asset URLs when
-    // available and local defaults when middleware configuration is unavailable.
+    // available and the site's ordinary content-image defaults where applicable.
     applySiteAssets({
+      logo: String(htmlElement.dataset.siteLogo || "").trim(),
       siteIcon: String(htmlElement.dataset.siteIcon || "").trim(),
       homeHero: String(htmlElement.dataset.siteHomeHero || defaultAssetPaths.homeHero).trim(),
       trackTraceBackground: String(htmlElement.dataset.siteTrackTraceBackground || defaultAssetPaths.trackTraceBackground).trim()

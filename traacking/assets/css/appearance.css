@@ -134,14 +134,14 @@ html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-trac
 
 html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-brand,
 html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-brand,
-html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta),
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta),
 html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav a:not(.legal-contact),
 html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav a:not(.logistics-track-contact) {
   color: var(--public-ink);
 }
 
-html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta).active,
-html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta):hover,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta).active,
+html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta):hover,
 html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .legal-nav a:hover,
 html[data-site-appearance-mode="light"]:not(.dashboard-map-mode) .logistics-track-nav a.active {
   color: #111a13;

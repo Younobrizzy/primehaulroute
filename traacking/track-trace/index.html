@@ -10,8 +10,10 @@
   <meta content="Track a shipment, view delivery status, and follow route progress with Traacking." name="description"/>
   <meta content="Track a shipment, view delivery status, and follow route progress with Traacking." property="og:description"/>
   <meta content="website" property="og:type"/>
+  <meta property="og:image" content=""/>
+  <meta name="twitter:image" content=""/>
   <meta content="summary_large_image" name="twitter:card"/>
-  <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
+  <link href="../assets/favicon.svg?brand=20261220-site-icon-v2" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
   <link rel="preconnect" href="https://unpkg.com" crossorigin="anonymous"/>
   <script>
    if (new URLSearchParams(window.location.search).get("dashboardMap") === "1" && window.parent !== window) {
@@ -19,21 +21,21 @@
     document.documentElement.classList.add("dashboard-map-mode", "dashboard-map-initializing");
    }
   </script>
-<link href="../assets/css/styles.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
-  <link href="../assets/css/site-pages.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
+<link href="../assets/css/styles.css?v=20261218-equal-action-widths-v1" rel="stylesheet"/>
+  <link href="../assets/css/site-pages.css?v=20261220-default-brand-icon-v2" rel="stylesheet"/>
 <link href="../assets/css/track-page.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
   <link href="../assets/css/header-menu.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
-  <link href="../assets/css/site-footer.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
+  <link href="../assets/css/site-footer.css?v=20261220-default-brand-icon-v2" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261127-brand-palette-v1">
   <link href="../assets/css/translator.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
-  <link href="../assets/css/page-loader.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
-  <link href="../assets/css/appearance.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
+  <link href="../assets/css/page-loader.css?v=20261129-brand-logo-assets-v1" rel="stylesheet"/>
+  <link href="../assets/css/appearance.css?v=20261129-get-help-normal-nav-v1" rel="stylesheet"/>
 </head>
  <body data-site-page="track-trace" data-loader-context="public">
   <div aria-live="polite" class="page-loader" hidden data-context="public" data-page-loader role="status">
    <div class="page-loader-inner">
     <div class="page-loader-brand">
-     <img alt="" src="../assets/favicon.svg"/>
+     <img alt="" aria-hidden="true" data-site-icon="" data-site-logo-target="" hidden loading="eager" decoding="async"/>
      <span class="page-loader-brand-name" data-loader-title></span>
     </div>
     <div aria-hidden="true" class="page-loader-progress"></div>
@@ -180,7 +182,7 @@
        <span class="current-location-picker-message" id="currentLocationPickerMessage">Set the current location and status.</span>
       </div>
       <div class="current-location-modal-details">
-       <div class="current-location-start-row">
+       <div class="current-location-start-row" id="currentLocationStartRow">
         <div class="current-location-start-location">
          <span class="current-location-start-label">Current location</span>
          <span id="currentLocationModalAddress">Selected map location</span>
@@ -392,23 +394,23 @@
    </section>
   </div>
 <script defer src="../assets/js/firebase-data.js?v=20261126-tracking-admin-notification-v1"></script>
-  <script defer data-site-chrome src="../assets/js/site-chrome.js?v=20261126-cta-language-control-v1"></script>
-    <script defer src="../assets/js/image-cache.js?v=20261127-localstorage-indexeddb-v1"></script>
-<script defer src="../assets/js/site-config.js?v=20261127-idb-image-cache-v1"></script>
+  <script defer data-site-chrome src="../assets/js/site-chrome.js?v=20261220-default-brand-icon-v2"></script>
+    <script defer src="../assets/js/image-cache.js?v=20261219-browser-http-image-cache-v1"></script>
+<script defer src="../assets/js/site-config.js?v=20261220-default-brand-icon-v2"></script>
   <script defer src="../assets/js/preferences.js?v=20261119-matched-brand-sizing-v5">
   </script>
   <script defer src="../assets/js/data.js?v=20261119-header-cta-state-v1">
   </script>
-  <script defer src="../assets/js/sheet.js?v=20261127-idb-image-cache-v1">
+  <script defer src="../assets/js/sheet.js?v=20261219-browser-http-image-cache-v1">
   </script>
   <script defer src="../assets/js/main.js?v=20261127-save-feedback-v1">
   </script>
 
-<script defer src="../assets/js/header-menu.js?v=20261126-header-language-group-v1">
+<script defer src="../assets/js/header-menu.js?v=20261129-authenticated-get-help-menu-v2">
   </script>
  <script defer src="../assets/js/ui-restrictions.js?v=20261119-header-cta-state-v1"></script>
   <script defer src="../assets/js/translator-languages.js?v=20261126-languages-icon-v1"></script>
-  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
+  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261218-no-default-brand-assets-v1"></script>
   <script defer src="../assets/js/appearance.js?v=20261127-palette-v1"></script>
 </body>
 </html>

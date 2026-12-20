@@ -343,3 +343,74 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
   -webkit-tap-highlight-color: transparent;
   tap-highlight-color: transparent;
 }
+
+
+/* Accessible Previous / Next navigation for server-paginated testimonials. */
+.testimonials-grid {
+  scroll-margin-top: clamp(84px, 12vh, 124px);
+}
+
+.testimonials-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.testimonials-pagination[hidden] { display: none; }
+
+.testimonials-page-button {
+  display: inline-flex;
+  min-width: 112px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border: 1px solid var(--public-line, rgba(255, 255, 255, .16));
+  border-radius: 999px;
+  background: var(--public-surface, #171e19);
+  color: var(--public-ink, #f7f8f4);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform .18s ease, opacity .18s ease, background .18s ease;
+}
+
+.testimonials-page-next:not(:disabled) {
+  border-color: var(--site-color-lemon, #d9f43d);
+  background: var(--site-color-lemon, #d9f43d);
+  color: var(--site-color-black, #111111);
+}
+
+.testimonials-page-button:disabled {
+  opacity: .42;
+  cursor: default;
+}
+
+.testimonials-page-current {
+  min-width: 64px;
+  color: var(--public-muted, rgba(255, 255, 255, .68));
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.testimonials-page-button:focus-visible {
+  outline: 3px solid var(--site-color-olive, #3f4800);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .testimonials-page-button:not(:disabled):hover { transform: translateY(-2px); }
+}
+
+@media (max-width: 420px) {
+  .testimonials-pagination { gap: 8px; }
+  .testimonials-page-button { min-width: 96px; padding-inline: 14px; }
+}

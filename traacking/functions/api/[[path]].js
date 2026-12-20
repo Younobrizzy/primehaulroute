@@ -26,6 +26,7 @@ const CONTACT_PARENT_PATH = "private/contactInfo";
 const ARCHIVE_PARENT_PATH = "private/archives";
 const ARCHIVE_ITEMS_PATH = `${ARCHIVE_PARENT_PATH}/items`;
 const PAGE_SIZE = 8;
+const PUBLIC_TESTIMONIAL_PAGE_SIZE = 6;
 const INITIAL_SETUP_DEFAULTS = Object.freeze({
   siteTitle: "Traacking",
   siteBranding: "Traacking",
@@ -53,9 +54,33 @@ const escapeEmailHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[character]));
 
-function buildEmailHtml({ siteName = "", heading = "", intro = "", details = [], content = "" } = {}) {
+function safeEmailImageUrl(value) {
+  try {
+    const url = new URL(String(value || ""));
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    return escapeEmailHtml(url.toString());
+  } catch {
+    return "";
+  }
+}
+
+function buildEmailHtml({ siteName = "", heading = "", intro = "", details = [], content = "", brandImageUrl = "", brandImageType = "logo", brandText = "" } = {}) {
   const safeSiteName = escapeEmailHtml(siteName || "Website notification");
   const safeHeading = escapeEmailHtml(heading || "Notification");
+  const safeBrandImageUrl = safeEmailImageUrl(brandImageUrl);
+  const safeBrandText = escapeEmailHtml(brandText || siteName || "");
+  let emailBrandHeader = "";
+  if (safeBrandImageUrl && brandImageType === "icon") {
+    // Use an inline-table lockup for an uploaded raster site icon and the
+    // configured brand name. Tables and inline styles are reliable in Gmail.
+    emailBrandHeader = `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;border-collapse:collapse"><tbody><tr><td align="center" valign="middle" style="padding:0 10px 0 0;text-align:center"><img alt="" src="${safeBrandImageUrl}" width="42" height="42" style="display:block;width:42px;height:42px;max-width:42px;margin:0;border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic" /></td><td align="left" valign="middle" style="padding:0;text-align:left;color:#222222;font-family:Arial,Helvetica,sans-serif;font-size:23px;font-weight:700;line-height:1.2">${safeBrandText}</td></tr></tbody></table>`;
+  } else if (safeBrandImageUrl) {
+    // Email clients have inconsistent SVG support. Center raster logos in a
+    // table-based block so Gmail and other remote clients can display them.
+    emailBrandHeader = `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;margin:0 auto;border-collapse:collapse"><tbody><tr><td align="center" valign="middle" style="padding:0;text-align:center"><img alt="${safeSiteName}" src="${safeBrandImageUrl}" width="260" style="display:block;width:260px;max-width:100%;height:auto;max-height:88px;margin:0 auto;border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic" /></td></tr></tbody></table>`;
+  } else {
+    emailBrandHeader = `<div style="text-align:center;color:#222222;font-family:Arial,Helvetica,sans-serif;font-size:23px;font-weight:700;line-height:1.2">${safeBrandText || safeSiteName}</div>`;
+  }
   const safeIntro = intro
     ? `<p style="margin:0 0 18px;color:#555555;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6">${escapeEmailHtml(intro)}</p>`
     : "";
@@ -91,7 +116,7 @@ function buildEmailHtml({ siteName = "", heading = "", intro = "", details = [],
     <tbody>
       <tr>
         <td align="center" style="padding:22px 16px 18px;border-bottom:1px solid #eeeeee;text-align:center;color:#222222;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;line-height:1.4">
-          ${safeSiteName}
+          ${emailBrandHeader}
         </td>
       </tr>
       <tr>
@@ -111,6 +136,34 @@ function buildEmailHtml({ siteName = "", heading = "", intro = "", details = [],
   </table>
 </body>
 </html>`;
+}
+
+async function buildSiteBrandedEmailHtml(options = {}, env, request) {
+  const [logoMetadata, iconMetadata, siteSettings] = await Promise.all([
+    loadPublicAssetMetadata(env, "logo"),
+    loadPublicAssetMetadata(env, "siteIcon"),
+    loadPublicSiteSettings(env)
+  ]);
+  const rasterEmailImage = (metadata) => Boolean(
+    metadata && /^(image\/(png|jpeg|gif))$/i.test(String(metadata.mimeType || ""))
+  );
+  const customLogoUrl = rasterEmailImage(logoMetadata)
+    ? buildPublicAssetUrl(request.url, "logo", logoMetadata)
+    : "";
+  const customIconUrl = rasterEmailImage(iconMetadata)
+    ? buildPublicAssetUrl(request.url, "siteIcon", iconMetadata)
+    : "";
+  const brandText = String(options.brandText || options.siteName || siteSettings.siteBranding || INITIAL_SETUP_DEFAULTS.siteBranding).trim();
+
+  // Precedence: uploaded logo -> uploaded raster site icon + brand text -> text-only branding.
+  // Uploaded asset URLs are versioned and served by the public asset endpoint.
+  if (customLogoUrl) {
+    return buildEmailHtml({ ...options, brandImageUrl: customLogoUrl, brandImageType: "logo", brandText });
+  }
+  if (customIconUrl) {
+    return buildEmailHtml({ ...options, brandImageUrl: customIconUrl, brandImageType: "icon", brandText });
+  }
+  return buildEmailHtml({ ...options, brandText });
 }
 
 async function sendConfiguredSmtpEmail({ name = "", to = "", subject, message }, { env, request, adminRecipient = "" } = {}) {
@@ -217,13 +270,13 @@ async function sendCustomerNotification({ customer = "", intro = "", details = [
     name: senderName,
     to: customerAddress,
     subject: "Shipment Update",
-    message: buildEmailHtml({
+    message: await buildSiteBrandedEmailHtml({
       siteName: senderName,
       heading: "Shipment Update",
       intro,
       details,
       content
-    })
+    }, env, request)
   });
 }
 
@@ -454,8 +507,7 @@ async function loadPublicAssetUrls(env, keys = [], requestUrl) {
   const output = {};
   await Promise.all(requested.filter((key) => ASSET_KEYS.has(key)).map(async (key) => {
     const metadata = await loadPublicAssetMetadata(env, key);
-    const assetUrl = buildPublicAssetUrl(requestUrl, key, metadata);
-    if (assetUrl) output[key] = assetUrl;
+    output[key] = buildPublicAssetUrl(requestUrl, key, metadata) || "";
   }));
   return output;
 }
@@ -480,7 +532,7 @@ async function servePublicAsset(env, key, request) {
   const version = String(asset.updatedAt || "1");
   const requestUrl = new URL(request.url);
   const requestedVersion = requestUrl.searchParams.get("v");
-  if (requestedVersion && requestedVersion !== version) {
+  if (requestedVersion !== version) {
     requestUrl.searchParams.set("v", version);
     return new Response(null, {
       status: 307,
@@ -491,9 +543,9 @@ async function servePublicAsset(env, key, request) {
   const etag = `W/"${version.replace(/[^a-zA-Z0-9._-]/g, "-")}"`;
   const headers = new Headers({
     "content-type": asset.mimeType,
-    // The URL contains the Firestore updatedAt version. A replacement gets a
-    // different URL, so the browser may safely keep this exact image for 30 days.
-    "cache-control": "public, max-age=2592000, s-maxage=604800, stale-while-revalidate=2592000, immutable",
+    // The URL contains the current asset version, so this response is safe
+    // for the browser's private HTTP cache until the asset is replaced.
+    "cache-control": "private, max-age=86400",
     "x-content-type-options": "nosniff",
     "etag": etag
   });
@@ -536,6 +588,7 @@ async function getPublicShipmentImageUrls(env, shipmentId, requestUrl) {
       requestUrl
     );
     imageUrl.searchParams.set("v", String(image.createdAt || image.updatedAt || image.id || "1"));
+    imageUrl.searchParams.set("nc", "20261219");
     return imageUrl.toString();
   });
 }
@@ -553,13 +606,12 @@ async function servePublicShipmentImage(env, shipmentId, imageId, request) {
   const image = await getDocument(env, `shipments/${encodeURIComponent(shipmentId)}/images/${encodeURIComponent(imageId)}`);
   if (!image?.base64Data || !image.mimeType) return notFound();
 
-  // Shipment image document IDs are newly generated whenever an image is
-  // replaced. The creation timestamp is also embedded in the URL so each
-  // public image response is immutable and safe for browser-managed caching.
+  // Shipment image URLs are versioned and may be retained in the visitor's
+  // private browser cache until the image version changes.
   const version = String(image.createdAt || image.updatedAt || image.id || "1");
   const url = new URL(request.url);
   const requestedVersion = url.searchParams.get("v");
-  if (requestedVersion && requestedVersion !== version) {
+  if (requestedVersion !== version) {
     url.searchParams.set("v", version);
     return new Response(null, {
       status: 307,
@@ -570,7 +622,8 @@ async function servePublicShipmentImage(env, shipmentId, imageId, request) {
   const etag = `W/"shipment-${String(image.id || imageId).replace(/[^a-zA-Z0-9._-]/g, "-")}-${version.replace(/[^a-zA-Z0-9._-]/g, "-")}"`;
   const headers = new Headers({
     "content-type": image.mimeType,
-    "cache-control": "public, max-age=2592000, s-maxage=604800, stale-while-revalidate=2592000, immutable",
+    // Shipment image URLs include the image's stable document/version key.
+    "cache-control": "private, max-age=86400",
     "x-content-type-options": "nosniff",
     "etag": etag
   });
@@ -1045,12 +1098,29 @@ async function updateShipment(env, shipmentId, values) {
   const contactEmail = Object.hasOwn(values, "email") ? cleanEmail(clampString(values.email, 254, "Recipient email")) : String(priorContact.email || "");
   const contactPhone = Object.hasOwn(values, "phone") ? clampString(values.phone, 80, "Phone number") : String(priorContact.phone || "");
   const record = normalizeShipment(values, shipmentId, existing);
+  const statusWasUpdated = Object.hasOwn(values, "status")
+    && String(record.status || "").trim() !== String(getShipmentCurrentStatus(existing) || "").trim();
   if (Object.hasOwn(values, "status")) {
     const updatedAutomation = reconcileLiveRouteForStatus(existing, record.status);
     if (updatedAutomation) record.locationAutomation = updatedAutomation;
+    // A status-only update must not replace the saved map position. Keep the
+    // current-location status in sync so map and tracking views agree.
+    if (statusWasUpdated && existing.currentLocation && typeof existing.currentLocation === "object") {
+      const statusTimestamp = now();
+      record.currentLocation = { ...existing.currentLocation, status: record.status, updatedAt: statusTimestamp };
+    }
   }
   validateShipmentRecord(record, contactEmail);
   await setDocument(env, idPath("shipments", shipmentId), record);
+  if (statusWasUpdated && record.currentLocation && typeof record.currentLocation === "object") {
+    const statusTimestamp = record.currentLocation.updatedAt || now();
+    await setDocument(env, `shipments/${encodeURIComponent(shipmentId)}/locationHistory/${randomId("LOC-")}`, {
+      ...record.currentLocation,
+      status: record.status,
+      timestamp: statusTimestamp,
+      updatedAt: statusTimestamp
+    }, { createOnly: true });
+  }
   if (Object.hasOwn(values, "email") || Object.hasOwn(values, "phone")) {
     await ensureContactParent(env);
     await setDocument(env, `private/contactInfo/shipments/${encodeURIComponent(shipmentId)}`, {
@@ -1546,8 +1616,8 @@ async function publicShipment(env, shipmentId, requestUrl) {
   // Prefer the exact Firestore document key; getShipmentWithRelations also
   // supports an indexed exact-id fallback for older/imported records. It never
   // scans the collection or searches unrelated collections. Public gallery
-  // images are returned as versioned image URLs so the browser can cache each
-  // image independently instead of receiving Base64 inside this JSON payload.
+  // images are returned as versioned image URLs and fetched separately only
+  // when needed, instead of receiving Base64 inside this JSON payload.
   const result = await getShipmentWithRelations(env, shipmentId, { publicImageUrls: true, requestUrl });
   if (result.data.isArchived) throw new HttpError(404, "We couldn't find a shipment with that tracking ID.", "shipment_not_found");
   return result;
@@ -1666,13 +1736,13 @@ async function route(request, env) {
     await sendConfiguredSmtpEmail({
       name,
       subject: "New Message",
-      message: buildEmailHtml({
+      message: await buildSiteBrandedEmailHtml({
         siteName: siteBranding,
         heading: "New Message",
         intro: `A new message was submitted through the ${settings.siteTitle || "website"} contact form.`,
         details: [`Customer: ${name}`, `Customer email: ${email}`, `Topic: ${subject}`],
         content: message
-      })
+      }, env, request)
     }, { env, request, adminRecipient: settings.contactEmail });
 
     // Send a separate acknowledgement to the visitor only after the admin
@@ -1684,13 +1754,13 @@ async function route(request, env) {
         name: siteBranding,
         to: email,
         subject: "We've received your message",
-        message: buildEmailHtml({
+        message: await buildSiteBrandedEmailHtml({
           siteName: siteBranding,
           heading: "We've received your message",
           intro: `Hi ${name}, thank you for contacting ${siteBranding}. We've received your request and shared it with our team. Someone from our team will review it and get back to you as soon as possible.`,
           details: [`Request topic: ${subject}`],
           content: "You do not need to submit your message again. Thank you for your patience."
-        })
+        }, env, request)
       }, { env, request });
       confirmationSent = true;
     } catch (error) {
@@ -1771,7 +1841,7 @@ async function route(request, env) {
       await sendConfiguredSmtpEmail({
         name: siteBranding,
         subject: "A shipment was tracked",
-        message: buildEmailHtml({
+        message: await buildSiteBrandedEmailHtml({
           siteName: siteBranding,
           heading: "A shipment was tracked",
           intro: "A visitor successfully looked up a shipment on your website.",
@@ -1781,7 +1851,7 @@ async function route(request, env) {
             `Date and time: ${formattedTrackedAt}`,
             "Result: Shipment found"
           ]
-        })
+        }, env, request)
       }, { env, request, adminRecipient: settings.contactEmail });
     } catch (error) {
       // Allow a retry if SMTP delivery failed or configuration could not be
@@ -1803,15 +1873,24 @@ async function route(request, env) {
   }
 
   if (parts[0] === "public" && parts[1] === "testimonials" && method === "GET") {
-    const records = await listDocuments(env, "testimonials", 5000);
-    return json(records.filter((item) => !item.isArchived).sort(sortNewest).map((item) => ({
+    const records = (await listDocuments(env, "testimonials", 5000))
+      .filter((item) => !item.isArchived)
+      .sort(sortNewest);
+    const offset = Math.max(0, Number.parseInt(url.searchParams.get("cursor") || "0", 10) || 0);
+    const selected = records.slice(offset, offset + PUBLIC_TESTIMONIAL_PAGE_SIZE).map((item) => ({
       id: item.id,
       type: "testimonial",
       name: item.name || "",
       company: item.company || "",
       quote: item.quote || "",
       createdAt: item.createdAt || ""
-    })));
+    }));
+    const hasMore = offset + selected.length < records.length;
+    return json({
+      records: selected,
+      cursor: hasMore ? String(offset + selected.length) : null,
+      hasMore
+    });
   }
 
   // All dashboard and private operations require a current Firebase session.
@@ -2075,13 +2154,13 @@ async function route(request, env) {
       name: siteName,
       to: recipient,
       subject: `${siteName} SMTP test email`,
-      message: buildEmailHtml({
+      message: await buildSiteBrandedEmailHtml({
         siteName,
         heading: "SMTP test email",
         intro: "Your saved SMTP configuration successfully sent this test message.",
         details: [`Recipient: ${recipient}`, `Time: ${testedAt}`],
         content: "You can use this SMTP configuration for website notifications."
-      })
+      }, env, request)
     }, { env, request });
     return authJson({ success: true, recipient, acceptedAt: testedAt });
   }

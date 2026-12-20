@@ -6,22 +6,28 @@
   const siteBranding = String(root.dataset.siteBranding || 'Traacking');
   const siteTitle = String(root.dataset.siteTitle || 'Traacking');
   const configuredSiteIcon = String(root.dataset.siteIcon || '').trim();
-  const siteIcon = configuredSiteIcon || routeDefaultIcon();
-  const hasCustomSiteIcon = Boolean(configuredSiteIcon);
-  const escapeHtml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const configuredSiteLogo = String(root.dataset.siteLogo || '').trim();
   const route = (path) => new URL(path, siteRoot).href;
-  function routeDefaultIcon() { return new URL('assets/favicon.svg', siteRoot).href; }
+  const defaultSiteIcon = route('assets/favicon.svg?brand=20261220-site-icon-v2');
+  const brandImage = configuredSiteLogo || configuredSiteIcon || defaultSiteIcon;
+  const hasCustomSiteIcon = !configuredSiteLogo;
+  const hasCustomSiteLogo = Boolean(configuredSiteLogo);
+  const escapeHtml = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const safeBranding = escapeHtml(siteBranding);
-  const safeIcon = escapeHtml(siteIcon);
+  const safeBrandImage = escapeHtml(brandImage);
+  const logoBrandClass = hasCustomSiteLogo ? ' has-custom-site-logo' : '';
+  const iconBrandClass = hasCustomSiteIcon ? ' has-custom-site-icon' : '';
+  const brandingTextHidden = hasCustomSiteLogo ? ' hidden' : '';
+  const brandMark = (className, loading) => `<span class="${className}" data-site-brand-mark><img alt="" aria-hidden="true" data-site-icon data-site-logo-target src="${safeBrandImage}" loading="${loading}" decoding="async"></span>`;
   const active = (key) => page === key ? ' class="active" aria-current="page"' : '';
 
   const headerSlot = document.querySelector('[data-site-header]');
   if (headerSlot) {
     headerSlot.outerHTML = `
       <header class="logistics-header">
-        <a aria-label="Home" class="logistics-brand" href="${route('./')}">
-          <span class="logistics-brand-mark"><img alt="" aria-hidden="true" data-site-icon data-site-icon-default-src="${escapeHtml(route('assets/favicon.svg'))}" loading="eager" decoding="async" fetchpriority="high" src="${safeIcon}"></span>
-          <span class="logistics-brand-text">${safeBranding}</span>
+        <a aria-label="${safeBranding} home" class="logistics-brand${logoBrandClass}${iconBrandClass}" href="${route('./')}">
+          ${brandMark('logistics-brand-mark', 'eager')}
+          <span class="logistics-brand-text" data-site-branding-text${brandingTextHidden}>${safeBranding}</span>
         </a>
         <button aria-controls="main-navigation" aria-expanded="false" aria-label="Open menu" class="menu-toggle" type="button">
           <span></span><span></span><span></span>
@@ -43,9 +49,9 @@
   if (footerSlot) {
     footerSlot.outerHTML = `
       <footer class="site-footer">
-        <div class="site-footer-brand${hasCustomSiteIcon ? ' has-custom-site-icon' : ''}">
-          <span class="site-footer-mark"><img alt="" aria-hidden="true" data-site-icon data-site-icon-default-src="${escapeHtml(route('assets/favicon.svg'))}" loading="lazy" decoding="async" src="${safeIcon}"></span>
-          <span class="site-footer-brand-text">${safeBranding}</span>
+        <div class="site-footer-brand${hasCustomSiteIcon ? ' has-custom-site-icon' : ''}${logoBrandClass}">
+          ${brandMark('site-footer-mark', 'lazy')}
+          <span class="site-footer-brand-text" data-site-branding-text${brandingTextHidden}>${safeBranding}</span>
         </div>
         <nav aria-label="Legal links" class="site-footer-links">
           <a href="${route('terms/')}">Terms</a>

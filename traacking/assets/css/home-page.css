@@ -469,3 +469,20 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
   -webkit-tap-highlight-color: transparent;
   tap-highlight-color: transparent;
 }
+
+
+/* The two hero actions share a width whenever they sit on the same row. */
+.home-actions > .home-action {
+  box-sizing: border-box;
+  flex: 0 1 clamp(170px, 22vw, 220px);
+  width: clamp(170px, 22vw, 220px);
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .home-actions > .home-action {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+}

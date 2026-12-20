@@ -1,0 +1,527 @@
+/* Global appearance layer. Loaded after each page's own stylesheets. */
+:root {
+  --accent: var(--appearance-primary, #16a34a);
+  --login-accent: var(--appearance-primary, #16a34a);
+  --app-bg: #101511;
+  --app-surface: #171e19;
+  --app-surface-raised: #202a22;
+  --app-text: #f5f7f5;
+  --app-muted: rgba(245, 247, 245, .68);
+  --app-border: rgba(245, 247, 245, .14);
+  --app-input-bg: #171e19;
+  --app-input-text: #f5f7f5;
+  --app-control-text: var(--appearance-secondary, #111111);
+  color-scheme: dark;
+}
+
+html[data-dashboard-mode="light"] {
+  --app-bg: #f6f8f6;
+  --app-surface: #ffffff;
+  --app-surface-raised: #eef2ee;
+  --app-text: #172019;
+  --app-muted: #5d685f;
+  --app-border: rgba(23, 32, 25, .14);
+  --app-input-bg: #ffffff;
+  --app-input-text: #172019;
+  color-scheme: light;
+}
+
+html[data-dashboard-mode="dark"] {
+  --app-bg: #101511;
+  --app-surface: #171e19;
+  --app-surface-raised: #202a22;
+  --app-text: #f5f7f5;
+  --app-muted: rgba(245, 247, 245, .68);
+  --app-border: rgba(245, 247, 245, .14);
+  --app-input-bg: #171e19;
+  --app-input-text: #f5f7f5;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text);
+  color-scheme: inherit;
+}
+
+body {
+  accent-color: var(--appearance-primary, #16a34a);
+}
+
+/* Site chrome and shared page shells. */
+.logistics-header,
+.legal-header,
+.site-footer {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.logistics-brand,
+.legal-brand,
+.site-footer-brand,
+.site-footer-copy,
+.site-footer a {
+  color: var(--app-text) !important;
+}
+
+.logistics-nav a,
+.legal-nav a {
+  color: var(--app-muted) !important;
+}
+
+.logistics-nav a.active,
+.logistics-nav a:hover,
+.legal-nav a:hover,
+.site-footer a:hover {
+  color: var(--appearance-primary, #16a34a) !important;
+}
+
+.logistics-nav .dashboard-cta,
+.logistics-nav .get-help-cta.is-cta,
+.legal-nav .legal-contact {
+  background: var(--appearance-primary, #16a34a) !important;
+  color: var(--appearance-secondary, #111111) !important;
+}
+
+.home-page,
+.services-page,
+.contact-page,
+.legal-page,
+.not-found-main,
+.testimonials-page,
+#trackingStep,
+.login-page,
+.dashboard-page {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text);
+}
+
+/* Homepage, services, testimonials and error-page typography. */
+.home-title,
+.home-section-title,
+.services-title,
+.testimonials-title,
+.contact-title,
+.not-found-title,
+.not-found-copy,
+.home-hero-copy,
+.home-section-copy,
+.home-scale-content p:not(.home-section-kicker),
+.services-copy,
+.testimonials-copy,
+.testimonials-state,
+.service-detail,
+.contact-copy,
+.legal-page,
+.legal-content,
+.legal-section,
+.not-found-content {
+  color: var(--app-text) !important;
+}
+
+.home-kicker,
+.home-section-kicker,
+.services-kicker,
+.service-number,
+.service-card-more,
+.testimonials-kicker,
+.contact-kicker,
+.contact-detail-label,
+.logistics-track-kicker,
+.not-found-kicker,
+.not-found-code,
+.legal-kicker {
+  color: var(--appearance-primary, #16a34a) !important;
+}
+
+.service-card,
+.testimonial-card,
+.contact-detail-item,
+.contact-form-panel,
+.current-location-modal-card,
+.delivery-panel,
+.delivery-header,
+.tracking-result-fallback-card {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.service-card h2,
+.service-card h3,
+.testimonial-card h2,
+.testimonial-card h3,
+.contact-form-header h2,
+.contact-detail-value,
+.delivery-header h1,
+.delivery-panel h1,
+.delivery-panel h2,
+.delivery-panel strong,
+.tracking-result-fallback-card h1 {
+  color: var(--app-text) !important;
+}
+
+.service-card p,
+.testimonial-card p,
+.contact-detail-note,
+.contact-form-header p,
+.delivery-panel p,
+.delivery-panel small,
+.delivery-panel .contact-address {
+  color: var(--app-muted) !important;
+}
+
+/* Hero image overlays preserve legible text in both themes. */
+html[data-dashboard-mode="dark"] .home-hero::before {
+  background: linear-gradient(90deg, rgba(16, 21, 17, .98) 0%, rgba(16, 21, 17, .78) 55%, rgba(16, 21, 17, .42) 100%) !important;
+}
+
+html[data-dashboard-mode="light"] .home-hero::before {
+  background: linear-gradient(90deg, rgba(246, 248, 246, .96) 0%, rgba(246, 248, 246, .84) 55%, rgba(246, 248, 246, .56) 100%) !important;
+}
+
+html[data-dashboard-mode="dark"] .testimonials-feature::after {
+  background: linear-gradient(0deg, rgba(8, 13, 10, .94), rgba(8, 13, 10, .22)) !important;
+}
+
+html[data-dashboard-mode="light"] .testimonials-feature::after {
+  background: linear-gradient(0deg, rgba(246, 248, 246, .94), rgba(246, 248, 246, .18)) !important;
+}
+
+/* Tracking form and map-adjacent surfaces. */
+#trackingStep {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+html[data-dashboard-mode="light"] #trackingStep {
+  background-image: linear-gradient(180deg, rgba(246, 248, 246, .88), rgba(246, 248, 246, .90)), var(--site-track-trace-background-image, none) !important;
+}
+
+html[data-dashboard-mode="dark"] #trackingStep {
+  background-image: linear-gradient(180deg, rgba(8, 12, 10, .68), rgba(8, 12, 10, .72)), var(--site-track-trace-background-image, none) !important;
+}
+
+.logistics-track-title,
+.logistics-track-copy,
+.logistics-track-label,
+.not-found-title,
+.not-found-copy {
+  color: var(--app-text) !important;
+}
+
+.logistics-track-field,
+.logistics-track-input,
+.current-location-modal-field input,
+.current-location-modal-field select,
+.current-location-modal-field textarea,
+.contact-form input,
+.contact-form select,
+.contact-form textarea,
+.login-form input {
+  background: var(--app-input-bg) !important;
+  color: var(--app-input-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.logistics-track-input::placeholder,
+.contact-form input::placeholder,
+.contact-form textarea::placeholder,
+.login-form input::placeholder {
+  color: var(--app-muted) !important;
+  opacity: .8;
+}
+
+.contact-form label,
+.current-location-modal-field > label,
+.current-location-modal-card label {
+  color: var(--app-text) !important;
+}
+
+.contact-form select option {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+.logistics-track-submit,
+.contact-form-submit,
+.services-cta,
+.logistics-track-cta,
+.not-found-primary,
+.page-bottom-cta,
+.tracking-result-fallback-card > button,
+.login-form button:not(.password-toggle),
+.dashboard-create-fab,
+.dashboard-tab-button[aria-selected="true"] {
+  background: var(--appearance-primary, #16a34a) !important;
+  border-color: var(--appearance-primary, #16a34a) !important;
+  color: var(--appearance-secondary, #111111) !important;
+}
+
+.services-cta a,
+.logistics-track-cta a,
+.page-bottom-cta > a {
+  border-color: var(--appearance-secondary, #111111) !important;
+  color: var(--appearance-secondary, #111111) !important;
+}
+
+/* Login and access screens. */
+.login-aside {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+.login-aside-title,
+.login-panel h1 {
+  color: var(--app-text) !important;
+}
+
+.login-aside-kicker,
+.login-kicker {
+  color: var(--appearance-primary, #16a34a) !important;
+}
+
+.login-home-link {
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
+
+.login-form input:focus,
+.contact-form input:focus,
+.contact-form select:focus,
+.contact-form textarea:focus,
+.logistics-track-field:focus-within {
+  border-color: var(--appearance-primary, #16a34a) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--appearance-primary, #16a34a) 22%, transparent) !important;
+}
+
+.password-toggle {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+
+/* Legal content and shared dialogs. */
+.legal-section,
+.legal-content,
+.legal-back,
+.legal-updated {
+  color: var(--app-text) !important;
+}
+
+.legal-content p,
+.legal-content li,
+.legal-section p,
+.legal-section li {
+  color: var(--app-muted) !important;
+}
+
+.current-location-modal-backdrop,
+.mobile-menu-overlay {
+  background: rgba(0, 0, 0, .58) !important;
+}
+
+.current-location-modal-card,
+.contact-success-screen {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+.bottom-nav {
+  background: color-mix(in srgb, var(--app-surface) 94%, transparent) !important;
+  border-color: var(--app-border) !important;
+}
+
+.bottom-nav button {
+  color: var(--app-muted) !important;
+}
+
+.bottom-nav button.active {
+  background: var(--appearance-primary, #16a34a) !important;
+  color: var(--appearance-secondary, #111111) !important;
+}
+
+/* Dashboard retains its own detailed layout while consuming shared tokens. */
+.dashboard-page,
+.dashboard-workspace,
+.dashboard-workspace-header,
+.dashboard-tab-panel {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+.dashboard-workspace-header,
+.dashboard-workspace-brand h2 {
+  color: var(--app-text) !important;
+}
+
+/* Status colors remain semantically distinct. */
+:where(.is-error, [aria-invalid="true"], .error) {
+  --status-appearance-color: #dc2626;
+}
+
+:where(.is-success, .success) {
+  --status-appearance-color: #16a34a;
+}
+
+:focus-visible {
+  outline-color: var(--appearance-primary, #16a34a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Access page uses a split gradient; keep its panels aligned with the active mode. */
+html[data-dashboard-mode="dark"] .login-page {
+  background-image:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--appearance-primary, #16a34a) 18%, transparent), transparent 30%),
+    linear-gradient(135deg, #101511 0%, #202a22 100%) !important;
+}
+
+html[data-dashboard-mode="light"] .login-page {
+  background-image:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--appearance-primary, #16a34a) 13%, transparent), transparent 30%),
+    linear-gradient(135deg, #f6f8f6 0%, #e8eee9 100%) !important;
+}
+
+html[data-dashboard-mode="light"] .login-aside {
+  background: var(--app-surface-raised) !important;
+  color: var(--app-text) !important;
+}
+
+html[data-dashboard-mode="light"] .login-aside-index {
+  color: var(--app-muted) !important;
+}
+
+/* Mobile navigation surfaces follow the selected theme too. */
+.menu-toggle {
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
+
+.logistics-nav.is-open,
+.legal-nav.is-open,
+.logistics-track-nav.is-open {
+  background: var(--app-surface) !important;
+  border-bottom-color: var(--app-border) !important;
+}
+
+/* Testimonial feature overlays and metadata adapt alongside their cards. */
+.testimonial-quote,
+.testimonials-feature-copy h2,
+.testimonials-feature-copy > p:last-child,
+.testimonial-author {
+  color: var(--app-text) !important;
+}
+
+.testimonial-author {
+  color: var(--appearance-primary, #16a34a) !important;
+}
+
+html[data-dashboard-mode] {
+  color-scheme: dark;
+}
+
+html[data-dashboard-mode="light"] {
+  color-scheme: light !important;
+}
+
+html[data-dashboard-mode="dark"] {
+  color-scheme: dark !important;
+}
+
+/* Keep custom property-driven accent colors consistent in pages with legacy tokens. */
+html {
+  --accent: var(--appearance-primary, #16a34a) !important;
+  --login-accent: var(--appearance-primary, #16a34a) !important;
+}
+
+/* Loading and modal layers are part of the page theme, not fixed-color overlays. */
+.page-loader {
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+.page-loader[data-context] {
+  --loader-bg: var(--app-bg);
+  --loader-fg: var(--app-text);
+  --loader-accent: var(--appearance-primary, #16a34a);
+}
+
+.page-loader-message {
+  color: var(--app-muted) !important;
+}
+
+.page-loader-retry {
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
+
+.content-modal-dialog,
+.content-modal {
+  background: var(--app-surface) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.content-modal-title,
+.content-modal-label,
+.content-modal-body,
+.content-modal-body.is-quote {
+  color: var(--app-text) !important;
+}
+
+.content-modal-close {
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.not-found-secondary,
+.contact-success-track {
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+.contact-success-screen {
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+.contact-success-content h1,
+.contact-success-message {
+  color: var(--app-text) !important;
+}
+
+.contact-success-home,
+.contact-success-mark {
+  border-color: var(--appearance-primary, #16a34a) !important;
+  background: var(--appearance-primary, #16a34a) !important;
+  color: var(--appearance-secondary, #111111) !important;
+}
+
+/* The standalone offline fallback is themed as well. */
+body[data-loader-context="public"]:not([data-site-page]) main {
+  color: var(--app-text) !important;
+}
+
+body[data-loader-context="public"]:not([data-site-page]) main p {
+  color: var(--app-muted) !important;
+}
+
+body[data-loader-context="public"]:not([data-site-page]) main a {
+  background: var(--appearance-primary, #16a34a) !important;
+  color: var(--appearance-secondary, #111111) !important;
+}
+
+body[data-loader-context="public"]:not([data-site-page]) main a:focus-visible {
+  outline-color: var(--appearance-primary, #16a34a) !important;
+}

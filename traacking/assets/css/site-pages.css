@@ -109,18 +109,18 @@ body {
 }
 
 
-.logistics-nav a:not(.dashboard-cta):not(.get-help-cta).active {
+.logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta).active {
   color: #fff;
 }
-@media (hover: hover) and (pointer: fine) {.logistics-nav a:not(.dashboard-cta):not(.get-help-cta):hover {
+@media (hover: hover) and (pointer: fine) {.logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta):hover {
   color: #fff;
 }}
 
 
-.logistics-nav a:not(.dashboard-cta):not(.get-help-cta).active::after {
+.logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta).active::after {
   transform: scaleX(1);
 }
-@media (hover: hover) and (pointer: fine) {.logistics-nav a:not(.dashboard-cta):not(.get-help-cta):hover::after {
+@media (hover: hover) and (pointer: fine) {.logistics-nav a:not(.dashboard-cta):not(.get-help-cta.is-cta):hover::after {
   transform: scaleX(1);
 }}
 
@@ -229,4 +229,19 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
 
 .dashboard-sidebar-mark {
   padding: 0 !important;
+}
+
+
+/* A saved site logo replaces the icon + text lockup in the public header. */
+.logistics-brand.has-custom-site-logo { gap: 0; }
+.logistics-brand.has-custom-site-logo .logistics-brand-mark {
+  width: auto; height: 42px; max-width: clamp(116px, 18vw, 190px); flex: 0 1 auto;
+  border-radius: 0; background: transparent;
+}
+.logistics-brand.has-custom-site-logo .logistics-brand-mark img {
+  width: auto; max-width: 100%; height: 100%; padding: 0; border-radius: 0; object-fit: contain;
+}
+.logistics-brand.has-custom-site-logo .logistics-brand-text { display: none; }
+@media (max-width: 640px) {
+  .logistics-brand.has-custom-site-logo .logistics-brand-mark { height: 36px; max-width: min(42vw, 156px); }
 }

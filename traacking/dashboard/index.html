@@ -5,20 +5,22 @@
   <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" name="viewport"/>
    <title>Dashboard | Traacking</title>
   <meta name="description" content="Manage Traacking shipment operations, site settings, and delivery coordination."/>
+  <meta property="og:image" content=""/>
+  <meta name="twitter:image" content=""/>
   <meta property="og:description" content="Manage Traacking shipment operations, site settings, and delivery coordination."/>
     <meta property="og:title" content="Dashboard | Traacking"/>
     <meta property="og:site_name" content="Traacking"/>
     <meta name="twitter:title" content="Dashboard | Traacking"/>
-  <link href="../assets/favicon.svg" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
-<link href="../assets/css/dashboard-page.css?v=20261128-smtp-test-email-v1" rel="stylesheet"/>
+  <link href="../assets/favicon.svg?brand=20261220-site-icon-v2" rel="icon" type="image/svg+xml" data-site-icon-link=""/>
+<link href="../assets/css/dashboard-page.css?v=20261218-shipment-image-modal-v1" rel="stylesheet"/>
  <link rel="stylesheet" href="../assets/css/ui-restrictions.css?v=20261127-brand-palette-v1">
-  <link href="../assets/css/page-loader.css?v=20261127-brand-palette-v1" rel="stylesheet"/>
+  <link href="../assets/css/page-loader.css?v=20261129-brand-logo-assets-v1" rel="stylesheet"/>
 </head>
  <body class="dashboard-setup-pending" data-loader-context="dashboard">
   <div aria-live="polite" class="page-loader" hidden data-context="dashboard" data-page-loader role="status">
    <div class="page-loader-inner">
     <div class="page-loader-brand">
-     <img alt="" src="../assets/favicon.svg"/>
+     <img alt="" aria-hidden="true" data-site-icon="" data-site-logo-target="" hidden loading="eager" decoding="async"/>
      <span class="page-loader-brand-name" data-loader-title></span>
     </div>
     <div aria-hidden="true" class="page-loader-progress"></div>
@@ -468,10 +470,17 @@
       <section aria-label="Site assets" aria-labelledby="systemAccessAssetsTab" class="dashboard-tab-panel" id="siteAssetsPanel" role="tabpanel" hidden>
        <form class="preferences-form site-assets-form is-loading" id="siteAssetsForm">
         <div class="site-assets-grid site-assets-brand-grid">
-         <article class="site-asset-card" data-site-asset-card="siteIcon" data-default-src="../assets/favicon.svg">
+         <article class="site-asset-card site-asset-logo-card" data-site-asset-card="logo">
+          <div class="site-asset-card-copy"><label for="siteAssetLogoField">Site logo</label><p>Replaces the header, footer, and page-loader brand mark while saved.</p></div>
+          <div class="site-assets-media-row">
+           <div class="site-asset-preview site-asset-preview-contain site-asset-preview-logo" id="siteAssetLogoPreview"><img alt="" aria-hidden="true" id="siteAssetLogoPreviewImage" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetLogoStatus">No saved logo</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="logo" id="siteAssetLogoField" type="file"/><button class="logo-upload-button" data-site-asset-pick="logo" type="button">Choose logo</button><span class="logo-upload-name" data-site-asset-name="logo">No file selected</span></div>
+          </div>
+         </article>
+         <article class="site-asset-card" data-site-asset-card="siteIcon" data-default-src="../assets/favicon.svg?brand=20261220-site-icon-v2">
           <div class="site-asset-card-copy"><label for="siteAssetSiteIconField" title="Site branding and icon">Site branding and icon</label><p title="One shared SVG or PNG icon for the browser favicon, page loader, and site branding icon wherever supported.">One shared SVG or PNG icon for the browser favicon, page loader, and site branding icon wherever supported.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain site-asset-icon-preview"><img alt="" aria-hidden="true" id="siteAssetSiteIconPreview" data-site-icon="" src="../assets/favicon.svg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetSiteIconStatus">Using default SVG icon</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/svg+xml,.svg,image/png,.png" class="site-asset-file-input" data-site-asset-input="siteIcon" id="siteAssetSiteIconField" type="file"/><button class="logo-upload-button" data-site-asset-pick="siteIcon" type="button">Choose icon image</button><span class="logo-upload-name" data-site-asset-name="siteIcon">No file selected</span><button aria-label="Restore default site icon" class="logo-upload-clear site-asset-reset" data-site-asset-reset="siteIcon" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain site-asset-icon-preview"><img alt="" aria-hidden="true" id="siteAssetSiteIconPreview" data-site-icon="" src="../assets/favicon.svg?brand=20261220-site-icon-v2" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetSiteIconStatus">Using default SVG icon</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/svg+xml,.svg,image/png,.png" class="site-asset-file-input" data-site-asset-input="siteIcon" id="siteAssetSiteIconField" type="file"/><button class="logo-upload-button" data-site-asset-pick="siteIcon" type="button">Choose icon image</button><span class="logo-upload-name" data-site-asset-name="siteIcon">No file selected</span></div>
           </div>
          </article>
          <article class="site-asset-card site-asset-brand-card">
@@ -480,10 +489,9 @@
            <div class="site-asset-preview-pair">
             <div class="site-asset-preview-column">
              <span class="site-asset-preview-heading">Current image</span>
-             <div class="og-image-preview site-asset-preview site-asset-preview-square" id="ogImagePreview"><span class="og-image-preview-empty" id="ogImagePreviewEmpty">No saved OG image</span><img alt="" aria-hidden="true" id="ogImagePreviewImage" loading="lazy" decoding="async"></div>
-             <button aria-label="Remove saved social sharing image" class="site-asset-restore-default" id="ogImageRemoveButton" type="button" disabled>Remove current image</button>
+             <div class="og-image-preview site-asset-preview site-asset-preview-og" id="ogImagePreview"><span class="og-image-preview-empty" id="ogImagePreviewEmpty">No social-sharing image uploaded</span><img alt="" aria-hidden="true" id="ogImagePreviewImage" loading="lazy" decoding="async"></div>
             </div>
-            <span aria-hidden="true" class="site-asset-preview-arrow">→</span>
+            <span aria-hidden="true" class="site-asset-preview-arrow">⇄</span>
             <div class="site-asset-preview-column">
              <span class="site-asset-preview-heading">New image</span>
              <div class="site-asset-preview site-asset-new-preview site-assets-upload-field" id="ogImageUploadField">
@@ -501,56 +509,56 @@
         </div>
         <h4 class="site-assets-section-title">Default front-end images</h4>
         <div class="site-assets-grid">
-<article class="site-asset-card" data-site-asset-card="homeHero" data-default-src="../assets/images/home-hero-air-freight.jpg">
+<article class="site-asset-card" data-site-asset-card="homeHero" data-default-src="../assets/images/home-hero-air-freight.jpg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetHomeHeroField" title="Homepage hero background">Homepage hero background</label><p title="Used only behind the homepage hero content.">Used only behind the homepage hero content.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview" ><img alt="" aria-hidden="true" id="siteAssetHomeHeroPreview" src="../assets/images/home-hero-air-freight.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetHomeHeroStatus">Using default image</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="homeHero" id="siteAssetHomeHeroField" type="file"/><button class="logo-upload-button" data-site-asset-pick="homeHero" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="homeHero">No file selected</span><button aria-label="Restore default homepage hero image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="homeHero" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview" ><img alt="" aria-hidden="true" id="siteAssetHomeHeroPreview" src="../assets/images/home-hero-air-freight.jpg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetHomeHeroStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="homeHero" id="siteAssetHomeHeroField" type="file"/><button class="logo-upload-button" data-site-asset-pick="homeHero" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="homeHero">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="airFreightService" data-default-src="../assets/images/air-freight-service.jpg">
+<article class="site-asset-card" data-site-asset-card="airFreightService" data-default-src="../assets/images/air-freight-service.jpg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetAirFreightServiceField" title="Air Freight image">Air Freight image</label><p title="Used on the Air Freight service card on the Services page.">Used on the Air Freight service card on the Services page.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetAirFreightServicePreview" src="../assets/images/air-freight-service.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetAirFreightServiceStatus">Using default image</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="airFreightService" id="siteAssetAirFreightServiceField" type="file"/><button class="logo-upload-button" data-site-asset-pick="airFreightService" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="airFreightService">No file selected</span><button aria-label="Restore default Air Freight image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="airFreightService" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetAirFreightServicePreview" src="../assets/images/air-freight-service.jpg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetAirFreightServiceStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="airFreightService" id="siteAssetAirFreightServiceField" type="file"/><button class="logo-upload-button" data-site-asset-pick="airFreightService" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="airFreightService">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="oceanFreight" data-default-src="../assets/images/home-ocean-freight.jpg">
+<article class="site-asset-card" data-site-asset-card="oceanFreight" data-default-src="../assets/images/home-ocean-freight.jpg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetOceanFreightField" title="Ocean freight image">Ocean freight image</label><p title="Used on the homepage and services page.">Used on the homepage and services page.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetOceanFreightPreview" src="../assets/images/home-ocean-freight.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetOceanFreightStatus">Using default image</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="oceanFreight" id="siteAssetOceanFreightField" type="file"/><button class="logo-upload-button" data-site-asset-pick="oceanFreight" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="oceanFreight">No file selected</span><button aria-label="Restore default ocean freight image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="oceanFreight" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetOceanFreightPreview" src="../assets/images/home-ocean-freight.jpg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetOceanFreightStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="oceanFreight" id="siteAssetOceanFreightField" type="file"/><button class="logo-upload-button" data-site-asset-pick="oceanFreight" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="oceanFreight">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="roadFreight" data-default-src="../assets/images/home-road-freight.jpg">
+<article class="site-asset-card" data-site-asset-card="roadFreight" data-default-src="../assets/images/home-road-freight.jpg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetRoadFreightField" title="Road freight image">Road freight image</label><p title="Used on the homepage, services, and testimonials pages.">Used on the homepage, services, and testimonials pages.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetRoadFreightPreview" src="../assets/images/home-road-freight.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetRoadFreightStatus">Using default image</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="roadFreight" id="siteAssetRoadFreightField" type="file"/><button class="logo-upload-button" data-site-asset-pick="roadFreight" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="roadFreight">No file selected</span><button aria-label="Restore default road freight image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="roadFreight" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetRoadFreightPreview" src="../assets/images/home-road-freight.jpg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetRoadFreightStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="roadFreight" id="siteAssetRoadFreightField" type="file"/><button class="logo-upload-button" data-site-asset-pick="roadFreight" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="roadFreight">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="warehouseOperations" data-default-src="../assets/images/home-warehouse-operations.jpg">
+<article class="site-asset-card" data-site-asset-card="warehouseOperations" data-default-src="../assets/images/home-warehouse-operations.jpg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetWarehouseOperationsField" title="Warehouse image">Warehouse image</label><p title="Used on the homepage and Get Help page.">Used on the homepage and Get Help page.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetWarehouseOperationsPreview" src="../assets/images/home-warehouse-operations.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetWarehouseOperationsStatus">Using default image</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="warehouseOperations" id="siteAssetWarehouseOperationsField" type="file"/><button class="logo-upload-button" data-site-asset-pick="warehouseOperations" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="warehouseOperations">No file selected</span><button aria-label="Restore default warehouse image" class="logo-upload-clear site-asset-reset" data-site-asset-reset="warehouseOperations" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetWarehouseOperationsPreview" src="../assets/images/home-warehouse-operations.jpg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetWarehouseOperationsStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="warehouseOperations" id="siteAssetWarehouseOperationsField" type="file"/><button class="logo-upload-button" data-site-asset-pick="warehouseOperations" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="warehouseOperations">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="petDelivery" data-default-src="../assets/images/pet-delivery-illustration.svg">
+<article class="site-asset-card" data-site-asset-card="petDelivery" data-default-src="../assets/images/pet-delivery-illustration.svg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetPetDeliveryField" title="Pet delivery illustration">Pet delivery illustration</label><p title="Used on the specialist delivery service card. SVG and PNG uploads are supported.">Used on the specialist delivery service card. SVG and PNG uploads are supported.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain"><img alt="" aria-hidden="true" id="siteAssetPetDeliveryPreview" src="../assets/images/pet-delivery-illustration.svg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetPetDeliveryStatus">Using default illustration</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="petDelivery" id="siteAssetPetDeliveryField" type="file"/><button class="logo-upload-button" data-site-asset-pick="petDelivery" type="button">Choose illustration</button><span class="logo-upload-name" data-site-asset-name="petDelivery">No file selected</span><button aria-label="Restore default pet delivery illustration" class="logo-upload-clear site-asset-reset" data-site-asset-reset="petDelivery" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain"><img alt="" aria-hidden="true" id="siteAssetPetDeliveryPreview" src="../assets/images/pet-delivery-illustration.svg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetPetDeliveryStatus">Using default illustration</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="petDelivery" id="siteAssetPetDeliveryField" type="file"/><button class="logo-upload-button" data-site-asset-pick="petDelivery" type="button">Choose illustration</button><span class="logo-upload-name" data-site-asset-name="petDelivery">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="trackTraceBackground" data-default-src="../assets/images/track-trace-background.jpg">
+<article class="site-asset-card" data-site-asset-card="trackTraceBackground" data-default-src="../assets/images/track-trace-background.jpg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetTrackTraceBackgroundField" title="Track &amp; Trace page background">Track &amp; Trace page background</label><p title="Background image behind shipment lookup and tracking details.">Background image behind shipment lookup and tracking details.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetTrackTraceBackgroundPreview" src="../assets/images/track-trace-background.jpg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetTrackTraceBackgroundStatus">Using default image</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="trackTraceBackground" id="siteAssetTrackTraceBackgroundField" type="file"/><button class="logo-upload-button" data-site-asset-pick="trackTraceBackground" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="trackTraceBackground">No file selected</span><button aria-label="Restore default Track &amp; Trace background" class="logo-upload-clear site-asset-reset" data-site-asset-reset="trackTraceBackground" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview"><img alt="" aria-hidden="true" id="siteAssetTrackTraceBackgroundPreview" src="../assets/images/track-trace-background.jpg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetTrackTraceBackgroundStatus">Using default image</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="trackTraceBackground" id="siteAssetTrackTraceBackgroundField" type="file"/><button class="logo-upload-button" data-site-asset-pick="trackTraceBackground" type="button">Choose image</button><span class="logo-upload-name" data-site-asset-name="trackTraceBackground">No file selected</span></div>
           </div>
          </article>
-<article class="site-asset-card" data-site-asset-card="notFound" data-default-src="../assets/images/route-not-found.svg">
+<article class="site-asset-card" data-site-asset-card="notFound" data-default-src="../assets/images/route-not-found.svg?nc=20261219">
           <div class="site-asset-card-copy"><label for="siteAssetNotFoundField" title="404 page illustration">404 page illustration</label><p title="Shown when visitors open a page that does not exist. SVG and PNG uploads are supported.">Shown when visitors open a page that does not exist. SVG and PNG uploads are supported.</p></div>
-          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain"><img alt="" aria-hidden="true" id="siteAssetNotFoundPreview" src="../assets/images/route-not-found.svg" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetNotFoundStatus">Using default illustration</span></div>
-           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="notFound" id="siteAssetNotFoundField" type="file"/><button class="logo-upload-button" data-site-asset-pick="notFound" type="button">Choose illustration</button><span class="logo-upload-name" data-site-asset-name="notFound">No file selected</span><button aria-label="Restore default 404 illustration" class="logo-upload-clear site-asset-reset" data-site-asset-reset="notFound" type="button" disabled>×</button></div>
+          <div class="site-assets-media-row"><div class="site-asset-preview site-asset-preview-contain"><img alt="" aria-hidden="true" id="siteAssetNotFoundPreview" src="../assets/images/route-not-found.svg?nc=20261219" loading="lazy" decoding="async"><span class="site-asset-preview-label" id="siteAssetNotFoundStatus">Using default illustration</span></div>
+           <div class="logo-upload-field site-assets-upload-field"><input accept="image/*,.svg" class="site-asset-file-input" data-site-asset-input="notFound" id="siteAssetNotFoundField" type="file"/><button class="logo-upload-button" data-site-asset-pick="notFound" type="button">Choose illustration</button><span class="logo-upload-name" data-site-asset-name="notFound">No file selected</span></div>
           </div>
          </article>
          </div>
-        <footer class="preferences-sticky-actions site-assets-sticky-actions"><div aria-hidden="true" class="preferences-actions-divider"></div><button class="preferences-save-button" id="siteAssetsSaveButton" type="button">Save site assets</button></footer>
+        <footer class="preferences-sticky-actions site-assets-sticky-actions"><div aria-hidden="true" class="preferences-actions-divider"></div><div class="preferences-action-buttons site-assets-action-buttons"><button class="site-assets-reset-all-button" id="siteAssetsResetButton" type="button" disabled>Reset images</button><button class="preferences-save-button" id="siteAssetsSaveButton" type="button">Save site assets</button></div></footer>
        </form>
       </section>
       <section aria-live="polite" class="dashboard-tab-panel dashboard-created-tab-panel" id="createdTabPanel" hidden>
@@ -560,29 +568,36 @@
           <span class="shipment-tracking-label">Tracking ID</span>
           <strong class="shipment-tracking-number" id="shipmentTrackingNumber">—</strong>
          </div>
-         <div aria-busy="false" class="shipment-tracking-actions" id="shipmentTrackingActions">
-          <span aria-hidden="true" class="shipment-action-skeleton"></span>
-          <span aria-hidden="true" class="shipment-action-skeleton"></span>
-          <span aria-hidden="true" class="shipment-action-skeleton"></span>
-          <button aria-label="Copy tracking number" class="shipment-tracking-copy" id="shipmentTrackingCopy" title="Copy tracking number" type="button">
-          <span aria-hidden="true" class="shipment-tracking-copy-icon is-visible">
-           <svg fill="none" viewBox="0 0 24 24">
-            <rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></rect>
-            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-           </svg>
+         <div class="shipment-tracking-tools">
+          <span aria-hidden="true" class="shipment-current-status-skeleton" id="shipmentCurrentStatusSkeleton" hidden></span>
+          <span aria-label="Current shipment status" class="shipment-current-status-badge" id="shipmentCurrentStatusBadge" hidden>
+           <span aria-hidden="true" class="shipment-current-status-dot"></span>
+           <span id="shipmentCurrentStatusLabel">Pending</span>
           </span>
-          <span aria-hidden="true" class="shipment-tracking-check-icon">
-           <svg fill="none" viewBox="0 0 24 24">
-            <path d="m5 12 4 4L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-           </svg>
-          </span>
-          </button>
-          <button aria-label="Shipment notifications" class="shipment-tracking-notify" id="shipmentTrackingNotifyButton" title="Send shipment notification" type="button">
-           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
-          </button>
-          <button aria-label="Open shipment map" class="shipment-tracking-location" id="shipmentTrackingLocationButton" title="Open shipment map" type="button">
-           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10.2c0 5.1-8 11-8 11s-8-5.9-8-11a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          </button>
+          <div aria-busy="false" class="shipment-tracking-actions" id="shipmentTrackingActions">
+           <span aria-hidden="true" class="shipment-action-skeleton"></span>
+           <span aria-hidden="true" class="shipment-action-skeleton"></span>
+           <span aria-hidden="true" class="shipment-action-skeleton"></span>
+           <button aria-label="Copy tracking number" class="shipment-tracking-copy" id="shipmentTrackingCopy" title="Copy tracking number" type="button">
+            <span aria-hidden="true" class="shipment-tracking-copy-icon is-visible">
+             <svg fill="none" viewBox="0 0 24 24">
+              <rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></rect>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+             </svg>
+            </span>
+            <span aria-hidden="true" class="shipment-tracking-check-icon">
+             <svg fill="none" viewBox="0 0 24 24">
+              <path d="m5 12 4 4L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+             </svg>
+            </span>
+           </button>
+           <button aria-label="Shipment notifications" class="shipment-tracking-notify" id="shipmentTrackingNotifyButton" title="Send shipment notification" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+           </button>
+           <button aria-label="Open shipment map" class="shipment-tracking-location" id="shipmentTrackingLocationButton" title="Open shipment map" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10.2c0 5.1-8 11-8 11s-8-5.9-8-11a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+           </button>
+          </div>
          </div>
         </article>
         <form class="created-tab-form" id="shipmentForm" hidden>
@@ -755,6 +770,49 @@
     <button class="shipment-selection-action-cancel" data-shipment-selection-action-close type="button">Close Actions</button>
    </section>
   </div>
+  <div aria-hidden="true" aria-labelledby="shipmentLocationActionTitle" aria-modal="true" class="shipment-selection-action-modal" id="shipmentLocationActionModal" role="dialog">
+   <div class="shipment-selection-action-modal-backdrop" data-shipment-location-action-close></div>
+   <section class="shipment-selection-action-modal-card">
+    <h2 id="shipmentLocationActionTitle">Shipment updates</h2>
+    <p>Choose what you want to update.</p>
+    <div class="shipment-selection-action-modal-actions shipment-location-action-modal-actions">
+     <button class="shipment-selection-action-message" id="shipmentUpdateMapOption" type="button">Update map</button>
+     <div class="shipment-location-action-modal-secondary-actions">
+      <button class="shipment-selection-action-update" id="shipmentUpdateStatusOption" type="button">Status</button>
+      <button class="shipment-selection-action-cancel" data-shipment-location-action-close type="button">Cancel</button>
+     </div>
+    </div>
+   </section>
+  </div>
+  <div aria-hidden="true" aria-labelledby="shipmentStatusUpdateTitle" aria-modal="true" class="shipment-selection-action-modal shipment-status-update-modal" id="shipmentStatusUpdateModal" role="dialog">
+   <div class="shipment-selection-action-modal-backdrop" data-shipment-status-update-close></div>
+   <section class="shipment-selection-action-modal-card shipment-status-update-modal-card">
+    <h2 id="shipmentStatusUpdateTitle">Update status</h2>
+    <p>Choose the shipment’s current status.</p>
+    <label class="shipment-status-update-field" for="shipmentStatusUpdateSelect">
+     Current status
+     <select id="shipmentStatusUpdateSelect" name="status">
+      <option value="Pending">Pending</option>
+      <option value="Processing">Processing</option>
+      <option value="In Transit">In Transit</option>
+      <option value="Out for Delivery">Out for Delivery</option>
+      <option value="Picked Up">Picked Up</option>
+      <option value="On Hold">On Hold</option>
+      <option value="Delivered">Delivered</option>
+      <option value="Cancelled">Cancelled</option>
+      <option value="Failed">Failed</option>
+      <option value="Awaiting Pickup">Awaiting Pickup</option>
+      <option value="Dispatched">Dispatched</option>
+      <option value="Returned">Returned</option>
+     </select>
+    </label>
+    <small aria-live="polite" class="shipment-status-update-message" id="shipmentStatusUpdateMessage" role="status"></small>
+    <div class="shipment-selection-action-modal-actions shipment-status-update-actions">
+     <button class="shipment-selection-action-message" data-shipment-status-update-close type="button">Cancel</button>
+     <button class="shipment-selection-action-update" id="shipmentStatusUpdateSaveButton" type="button">Update</button>
+    </div>
+   </section>
+  </div>
   <div aria-live="polite" class="dashboard-save-snackbar" id="dashboardSaveSnackbar" role="status">
    <span aria-hidden="true" class="dashboard-save-spinner"></span>
    <span id="dashboardSaveMessage">Saving…</span>
@@ -833,12 +891,12 @@
      </div>
     </section>
    </div>
-  <script defer src="../assets/js/firebase-data.js?v=20261128-smtp-test-email-v1"></script>
-    <script defer src="../assets/js/image-cache.js?v=20261127-localstorage-indexeddb-v1"></script>
-<script defer src="../assets/js/site-config.js?v=20261127-idb-image-cache-v1"></script>
-  <script defer src="../assets/js/dashboard.js?v=20261128-smtp-test-email-v1"></script>
-  <script defer src="../assets/js/header-menu.js?v=20261119-header-cta-active-v2"></script>
+  <script defer src="../assets/js/firebase-data.js?v=20261129-pagination-v1"></script>
+    <script defer src="../assets/js/image-cache.js?v=20261219-browser-http-image-cache-v1"></script>
+<script defer src="../assets/js/site-config.js?v=20261220-default-brand-icon-v2"></script>
+  <script defer src="../assets/js/dashboard.js?v=20261218-status-badge-skeleton-v1"></script>
+  <script defer src="../assets/js/header-menu.js?v=20261129-authenticated-get-help-menu-v2"></script>
  <script defer src="../assets/js/ui-restrictions.js?v=20261119-header-cta-state-v1"></script>
-  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261125-brand-clean-v1"></script>
+  <script defer src="../assets/js/page-loader-brand-clean.js?v=20261218-no-default-brand-assets-v1"></script>
 </body>
 </html>

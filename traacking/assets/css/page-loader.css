@@ -85,3 +85,11 @@
   .page-loader-progress::after { animation-duration: 2.5s; }
   .page-loader { transition: none; }
 }
+
+
+/* Custom logo replaces the default icon and site-title lockup in the loader. */
+.page-loader-brand.has-custom-site-logo { min-height: 0; gap: 0; }
+.page-loader-brand.has-custom-site-logo img {
+  width: auto; max-width: min(240px, 72vw); height: auto; max-height: 76px; object-fit: contain;
+}
+.page-loader-brand.has-custom-site-logo .page-loader-brand-name { display: none; }

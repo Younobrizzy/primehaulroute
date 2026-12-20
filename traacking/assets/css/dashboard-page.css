@@ -1511,6 +1511,43 @@ body {
   background: #f2f2ed;
 }
 
+/* Keep the Site Assets action bar above preview controls while scrolling. */
+.site-assets-sticky-actions {
+  z-index: 10;
+}
+
+.site-assets-action-buttons {
+  justify-content: space-between;
+}
+
+.site-assets-reset-all-button {
+  display: inline-flex;
+  min-height: var(--dashboard-button-height);
+  align-items: center;
+  justify-content: center;
+  padding: var(--dashboard-button-padding);
+  border: 1px solid rgba(17, 17, 17, .16);
+  border-radius: clamp(8px, 1.5vw, 10px);
+  background: transparent;
+  color: var(--dashboard-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.site-assets-reset-all-button:hover:not(:disabled) {
+  border-color: var(--dashboard-accent);
+}
+
+.site-assets-reset-all-button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.site-assets-action-buttons .preferences-save-button {
+  flex: 0 1 auto;
+}
+
 
 .preferences-actions-divider {
   width: calc(100% + (var(--dashboard-section-padding) * 2));
@@ -1787,6 +1824,84 @@ body {
 }
 
 
+.shipment-tracking-tools {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+}
+
+.shipment-current-status-badge {
+  display: inline-flex;
+  max-width: min(180px, 100%);
+  min-height: 23px;
+  padding: 4px 9px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(17, 17, 17, .14);
+  border-radius: 999px;
+  background: rgba(17, 17, 17, .045);
+  color: var(--dashboard-ink);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.shipment-current-status-badge[hidden] {
+  display: none;
+}
+
+.shipment-current-status-badge > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shipment-current-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #777;
+}
+
+.shipment-current-status-badge[data-status="delivered"] {
+  border-color: rgba(39, 128, 76, .24);
+  background: rgba(39, 128, 76, .09);
+  color: #267348;
+}
+.shipment-current-status-badge[data-status="delivered"] .shipment-current-status-dot { background: #267348; }
+.shipment-current-status-badge[data-status="cancelled"],
+.shipment-current-status-badge[data-status="failed"] {
+  border-color: rgba(174, 54, 54, .24);
+  background: rgba(174, 54, 54, .09);
+  color: #a83232;
+}
+.shipment-current-status-badge[data-status="cancelled"] .shipment-current-status-dot,
+.shipment-current-status-badge[data-status="failed"] .shipment-current-status-dot { background: #a83232; }
+.shipment-current-status-badge[data-status="in-transit"],
+.shipment-current-status-badge[data-status="out-for-delivery"],
+.shipment-current-status-badge[data-status="dispatched"] {
+  border-color: rgba(66, 105, 164, .24);
+  background: rgba(66, 105, 164, .09);
+  color: #4269a4;
+}
+.shipment-current-status-badge[data-status="in-transit"] .shipment-current-status-dot,
+.shipment-current-status-badge[data-status="out-for-delivery"] .shipment-current-status-dot,
+.shipment-current-status-badge[data-status="dispatched"] .shipment-current-status-dot { background: #4269a4; }
+.shipment-current-status-badge[data-status="on-hold"],
+.shipment-current-status-badge[data-status="awaiting-pickup"] {
+  border-color: rgba(157, 111, 34, .25);
+  background: rgba(157, 111, 34, .1);
+  color: #94641b;
+}
+.shipment-current-status-badge[data-status="on-hold"] .shipment-current-status-dot,
+.shipment-current-status-badge[data-status="awaiting-pickup"] .shipment-current-status-dot { background: #94641b; }
+
 .shipment-tracking-actions {
   display: flex;
   align-items: center;
@@ -1817,7 +1932,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shipment-action-skeleton { animation: none; }
+  .shipment-action-skeleton,
+  .shipment-current-status-skeleton { animation: none; }
 }
 
 
@@ -1851,6 +1967,18 @@ body {
   opacity: .45;
   cursor: not-allowed;
 }
+
+@media (max-width: 520px) {
+  .shipment-tracking-tools { gap: 5px; }
+  .shipment-current-status-badge {
+    max-width: 132px;
+    min-height: 21px;
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+  .shipment-tracking-actions { gap: 6px; }
+}
+
 
 
 .shipment-tracking-notify:focus-visible,
@@ -1969,7 +2097,8 @@ body {
 
 .created-tab-form input,
 .created-tab-form select,
-.created-tab-form textarea {
+.created-tab-form textarea,
+.shipment-status-update-field select {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
@@ -2171,7 +2300,8 @@ body {
 
 
 .created-tab-form input:focus,
-.created-tab-form textarea:focus {
+.created-tab-form textarea:focus,
+.shipment-status-update-field select:focus {
   border-color: var(--dashboard-ink);
   box-shadow: 0 0 0 3px rgba(17, 17, 17, .08);
 }
@@ -3133,9 +3263,69 @@ body.dashboard-resizing {
 .shipment-selection-action-modal-actions .shipment-selection-action-update:focus-visible {
   background: #222;
 }
-@media (hover: hover) and (pointer: fine) {.shipment-selection-action-modal-actions .shipment-selection-action-update:hover {
-  background: #222;
-}}
+@media (hover: hover) and (pointer: fine) {
+  .shipment-selection-action-modal-actions .shipment-selection-action-update:hover {
+    background: #222;
+  }
+}
+
+.shipment-status-update-modal-card {
+  width: min(calc(100% - 32px), 390px);
+}
+
+.shipment-status-update-field {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--dashboard-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.shipment-status-update-field select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.shipment-status-update-field select:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.shipment-status-update-message {
+  display: block;
+  min-height: 16px;
+  margin: -2px 0 10px;
+  color: #686866;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.shipment-status-update-message:empty { display: none; }
+.shipment-status-update-message.is-error { color: #a32626; }
+.shipment-status-update-message.is-success { color: #28752d; }
+
+.shipment-status-update-actions {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 12px);
+  margin-top: 0;
+}
+
+.shipment-status-update-actions > button {
+  width: 100%;
+  min-width: 0;
+}
+
+.shipment-status-update-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
 
 
 .shipment-selection-action-cancel {
@@ -3230,10 +3420,11 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
 }
 .site-asset-card {
   display: flex;
+  box-sizing: border-box;
   min-width: 0;
   flex-direction: column;
   gap: 12px;
-  padding: clamp(12px, 1.6vw, 16px);
+  padding: 12px;
   border: 1px solid rgba(17, 17, 17, .12);
   border-radius: 12px;
   background: rgba(255, 255, 255, .45);
@@ -3308,10 +3499,15 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
 }
 .site-asset-preview-logo {
   background: #101511;
+  margin: 0;
+  padding: 0;
 }
 .site-asset-preview-logo img {
   width: 100%;
   height: 100%;
+  margin: 0;
+  padding: 0;
+  object-fit: contain;
 }
 .site-asset-preview-logo .site-asset-preview-label {
   font-size: 8px;
@@ -3420,15 +3616,24 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
 .site-assets-form.is-loading .site-assets-upload-field > * {
   visibility: hidden !important;
 }
-.site-assets-form.is-loading .preferences-sticky-actions {
-  visibility: hidden;
+.site-assets-form.is-loading .site-assets-action-buttons > button {
+  color: transparent !important;
+  border-color: transparent !important;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .12), rgba(17, 17, 17, .06)) !important;
+  background-size: 200% 100% !important;
+  box-shadow: none !important;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+.site-assets-form.is-loading .site-assets-action-buttons .preferences-save-button::before {
+  display: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .site-assets-form.is-loading .site-asset-card-copy > label,
   .site-assets-form.is-loading .site-asset-card-copy > p,
   .site-assets-form.is-loading .site-asset-preview,
   .site-assets-form.is-loading .og-image-preview,
-  .site-assets-form.is-loading .site-assets-upload-field {
+  .site-assets-form.is-loading .site-assets-upload-field,
+  .site-assets-form.is-loading .site-assets-action-buttons > button {
     animation-duration: 2.4s;
   }
 }
@@ -3734,6 +3939,12 @@ a, button, [role="button"], input[type="button"], input[type="submit"], input[ty
 
   .shipment-selection-action-modal-actions {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .shipment-status-update-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -4138,7 +4349,7 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   padding: 0 !important;
 }
 
-/* Paired image fields: square, edge-to-edge current/new previews with a centered arrow. */
+/* Paired image fields: square, edge-to-edge previews with a simple two-way arrow. */
 .site-assets-media-row.site-assets-preview-pair-row {
   display: block;
   min-width: 0;
@@ -4172,20 +4383,22 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
 }
 
 .site-asset-preview-arrow {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
+  display: flex;
+  width: 30px;
+  height: auto;
+  align-items: center;
+  justify-content: center;
   align-self: center;
   margin-top: 10px;
   transform: translateY(-2px);
-  border: 1px solid rgba(17, 17, 17, .12);
-  border-radius: 50%;
-  background: #fff;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--dashboard-ink);
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 23px;
+  font-weight: 650;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .site-asset-preview-pair .site-asset-preview {
@@ -4230,7 +4443,7 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
 
 .site-asset-new-pick {
   position: absolute;
-  z-index: 2;
+  z-index: 0;
   right: 6px;
   bottom: 6px;
   max-width: calc(100% - 12px);
@@ -4284,8 +4497,7 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
 }
 
 .site-asset-new-remove:focus-visible,
-.site-asset-new-pick:focus-visible,
-.site-asset-restore-default:focus-visible {
+.site-asset-new-pick:focus-visible {
   outline: 2px solid var(--dashboard-accent);
   outline-offset: 2px;
 }
@@ -4300,24 +4512,6 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   white-space: nowrap !important;
 }
 
-.site-asset-restore-default {
-  justify-self: start;
-  min-height: 24px;
-  padding: 2px 0;
-  border: 0;
-  background: transparent;
-  color: #686866;
-  font-size: 10px;
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.site-asset-restore-default:disabled {
-  visibility: hidden;
-  cursor: default;
-}
 
 .site-assets-form.is-loading .site-asset-preview-heading {
   color: transparent !important;
@@ -4327,10 +4521,6 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   animation: preferences-skeleton-loading .85s ease-in-out infinite;
 }
 
-.site-assets-form.is-loading .site-asset-restore-default {
-  visibility: hidden !important;
-}
-
 @media (max-width: 420px) {
   .site-asset-preview-pair {
     grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
@@ -4338,10 +4528,10 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   }
 
   .site-asset-preview-arrow {
-    width: 23px;
-    height: 23px;
+    width: 24px;
+    height: auto;
     margin-top: 9px;
-    font-size: 17px;
+    font-size: 20px;
   }
 
   .site-asset-new-pick {
@@ -4377,22 +4567,6 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   pointer-events: auto;
   white-space: normal;
 }
-
-/* Restore-default controls are plain text actions below the Current preview, not overlay X buttons. */
-.site-asset-preview-column > .site-asset-restore-default {
-  display: block !important;
-  position: static !important;
-  width: auto !important;
-  height: auto !important;
-  transform: none !important;
-  padding: 2px 0 !important;
-}
-
-.site-asset-preview-column > .site-asset-restore-default::before,
-.site-asset-preview-column > .site-asset-restore-default::after {
-  content: none !important;
-}
-
 
 /* Mobile map editor: let the map use the full viewport without the dashboard header. */
 @media (max-width: 700px) {
@@ -5437,19 +5611,31 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   }
 }
 
-/* Full-size preview for shipment images in the create/edit form. */
+/* Responsive shipment image preview, styled to match the dashboard's light modals. */
 .shipment-image-preview-modal {
   position: fixed;
   inset: 0;
   z-index: 2500;
   display: grid;
   place-items: center;
-  padding: clamp(12px, 3vw, 28px);
+  box-sizing: border-box;
+  padding: clamp(12px, 3vw, 24px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  background: rgba(10, 10, 10, .76);
+  background: rgba(17, 17, 17, .38);
   transition: opacity .16s ease, visibility .16s ease;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.shipment-image-preview-modal::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .shipment-image-preview-modal.is-open {
@@ -5473,17 +5659,31 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   position: relative;
   z-index: 1;
   display: flex;
-  width: min(100%, 900px);
-  max-height: min(92dvh, 1000px);
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   flex-direction: column;
-  gap: 14px;
-  padding: clamp(14px, 2vw, 22px);
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 18px;
+  gap: clamp(12px, 2vw, 16px);
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid rgba(17, 17, 17, .08);
+  border-radius: clamp(12px, 2vw, 18px);
   outline: none;
-  background: #171717;
-  color: #fff;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fafaf8;
+  color: var(--dashboard-ink);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .14);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.shipment-image-preview-dialog::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .shipment-image-preview-header {
@@ -5491,67 +5691,133 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+}
+
+.shipment-image-preview-header > div {
+  min-width: 0;
 }
 
 .shipment-image-preview-eyebrow {
   display: block;
-  margin-bottom: 5px;
-  color: rgba(255, 255, 255, .58);
-  font-size: 9px;
-  font-weight: 650;
+  margin-bottom: 6px;
+  color: #74746e;
+  font-size: 10px;
+  font-weight: 600;
   letter-spacing: .14em;
 }
 
 .shipment-image-preview-header h2 {
-  max-width: min(65vw, 640px);
+  max-width: min(65vw, 560px);
   margin: 0;
   overflow: hidden;
-  font-size: clamp(14px, 2vw, 18px);
-  font-weight: 550;
+  color: var(--dashboard-ink);
+  font-size: clamp(18px, 3vw, 22px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .shipment-image-preview-close {
   flex: 0 0 auto;
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, .24);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, .08);
-  color: #fff;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--dashboard-ink);
+  border-radius: clamp(8px, 1.5vw, 10px);
+  background: transparent;
+  color: var(--dashboard-ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shipment-image-preview-close:hover {
+    background: rgba(17, 17, 17, .06);
+  }
 }
 
 .shipment-image-preview-stage {
   display: grid;
-  min-height: 0;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
+  min-height: 160px;
+  max-height: min(74dvh, 760px);
   place-items: center;
   overflow: hidden;
-  border-radius: 12px;
-  background: #080808;
+  padding: clamp(6px, 1.5vw, 12px);
+  border: 1px solid rgba(17, 17, 17, .08);
+  border-radius: clamp(9px, 1.5vw, 12px);
+  background: #f2f2ed;
 }
 
 .shipment-image-preview-stage img {
   display: block;
   width: 100%;
-  height: min(72dvh, 760px);
+  height: min(70dvh, 720px);
+  max-width: 100%;
   object-fit: contain;
+  object-position: center;
 }
 
 .shipment-image-preview-close:focus-visible {
-  outline: 2px solid #d9f43d;
+  outline: 2px solid var(--dashboard-ink);
   outline-offset: 3px;
 }
 
 @media (max-width: 560px) {
-  .shipment-image-preview-modal { padding: 10px; }
-  .shipment-image-preview-dialog { width: 100%; max-height: 94dvh; padding: 12px; border-radius: 13px; }
-  .shipment-image-preview-stage img { height: 78dvh; }
+  .shipment-image-preview-modal {
+    align-items: center;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+
+  .shipment-image-preview-dialog {
+    width: 100%;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    gap: 12px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .shipment-image-preview-header h2 {
+    max-width: calc(100vw - 120px);
+    font-size: 18px;
+  }
+
+  .shipment-image-preview-close {
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+
+  .shipment-image-preview-stage {
+    min-height: 120px;
+    max-height: 76dvh;
+  }
+
+  .shipment-image-preview-stage img {
+    height: min(72dvh, 640px);
+  }
+}
+
+@media (max-height: 520px) {
+  .shipment-image-preview-modal {
+    align-items: start;
+  }
+
+  .shipment-image-preview-dialog {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .shipment-image-preview-stage img {
+    height: min(58dvh, 440px);
+  }
 }
 
 
@@ -5755,6 +6021,26 @@ body.dashboard-setup-required #dashboardSidebarFooterBack {
     flex: 1 1 100%;
     width: 100%;
     max-width: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-assets-action-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .site-assets-action-buttons > button,
+  .site-assets-action-buttons > .preferences-save-button {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: var(--dashboard-button-height);
+    margin: 0;
+    flex: none;
   }
 }
 
@@ -6359,4 +6645,451 @@ body.dashboard-setup-verification-failed .system-access-tabs {
 
 .appearance-settings-panel.is-loading .appearance-mode-option {
   cursor: progress;
+}
+
+
+/* Explicit cursor pagination shared by Shipments, Testimonials, and Archives. */
+.dashboard-data-pagination {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0 20px;
+}
+
+.dashboard-pagination-button {
+  display: inline-flex;
+  min-width: 88px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid rgba(17, 17, 17, .28);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dashboard-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, opacity .18s ease;
+}
+
+.dashboard-pagination-button:focus-visible {
+  outline: 3px solid var(--dashboard-accent);
+  outline-offset: 3px;
+}
+
+.dashboard-pagination-button:disabled {
+  opacity: .38;
+  cursor: default;
+}
+
+.dashboard-pagination-button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.dashboard-pagination-next:not(:disabled) {
+  border-color: var(--dashboard-accent);
+  background: var(--dashboard-accent);
+  color: var(--dashboard-ink);
+}
+
+.dashboard-pagination-current {
+  min-width: 54px;
+  color: rgba(17, 17, 17, .68);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .dashboard-data-pagination { gap: 8px; }
+  .dashboard-pagination-button { min-width: 82px; min-height: 40px; }
+}
+
+
+/* The logo asset preview fills its preview canvas edge to edge. */
+.site-asset-logo-card .site-asset-preview-pair .site-asset-preview {
+  aspect-ratio: 4.1 / 1;
+  min-height: 68px;
+  background: #101511;
+  margin: 0;
+  padding: 0;}
+.site-asset-logo-card .site-asset-preview-pair .site-asset-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+}
+.site-asset-logo-card .site-asset-current-preview:not(:has(img[src])) {
+  background: repeating-linear-gradient(135deg, #f4f4ef, #f4f4ef 8px, #ecece6 8px, #ecece6 16px);
+}
+
+/* The logo comparison previews use the same skeleton surface as every other asset field. */
+.site-assets-form.is-loading .site-asset-logo-card .site-asset-preview-pair .site-asset-preview {
+  border-color: transparent !important;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .06), rgba(17, 17, 17, .12), rgba(17, 17, 17, .06)) !important;
+  background-size: 200% 100% !important;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-assets-form.is-loading .site-asset-logo-card .site-asset-preview-pair .site-asset-preview {
+    animation-duration: 2.4s;
+  }
+}
+
+
+/* Open Graph previews retain their 1200:630 landscape ratio. */
+.site-asset-preview-og {
+  aspect-ratio: 1200 / 630;
+  min-height: 0;
+  background: #101511;
+  overflow: hidden;
+}
+.site-asset-preview-og img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+/* Shipment update chooser: full-width map action above inline status/cancel actions. */
+.shipment-location-action-modal-actions {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 2vw, 12px);
+}
+
+.shipment-location-action-modal-actions > #shipmentUpdateMapOption {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.shipment-location-action-modal-secondary-actions {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 12px);
+}
+
+.shipment-location-action-modal-secondary-actions > button {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+  .shipment-location-action-modal-secondary-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* Equal-width paired actions across the dashboard, including narrow screens. */
+.password-modal-actions,
+.logout-modal-actions,
+.preferences-confirmation-actions,
+.shipment-selection-action-modal-actions:not(.shipment-location-action-modal-actions),
+.shipment-status-update-actions,
+.shipment-location-action-modal-secondary-actions,
+.address-builder-actions,
+.smtp-settings-form-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.password-modal-actions > button,
+.logout-modal-actions > button,
+.preferences-confirmation-actions > button,
+.shipment-selection-action-modal-actions:not(.shipment-location-action-modal-actions) > button,
+.shipment-status-update-actions > button,
+.shipment-location-action-modal-secondary-actions > button,
+.address-builder-actions > button,
+.smtp-settings-form-actions > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Site asset reset/save controls form a balanced pair on desktop and mobile. */
+.site-assets-action-buttons {
+  display: grid;
+  width: min(100%, 420px);
+  margin-left: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(8px, 2vw, 12px);
+}
+
+.site-assets-action-buttons > button,
+.site-assets-action-buttons > .preferences-save-button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+/* Keep the create/cancel pair balanced while retaining its right alignment. */
+.created-tab-actions {
+  display: grid;
+  width: min(100%, 360px);
+  margin-left: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(8px, 2vw, 12px);
+}
+
+.created-tab-actions > button,
+.created-tab-actions > .created-tab-create.is-loading {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+@media (max-width: 700px) {
+  .site-assets-action-buttons {
+    width: 100%;
+    margin-left: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .created-tab-actions {
+    width: 100%;
+    margin-left: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* Compact shipment header: keep the status badge and three icon actions
+   within the same compact line-height as the tracking ID block. */
+.shipment-tracking-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.shipment-tracking-tools {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.shipment-current-status-badge {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  min-height: 30px;
+  max-width: 156px;
+  overflow: hidden;
+  padding: 4px 8px;
+  gap: 5px;
+  font-size: 10px;
+}
+
+.shipment-current-status-badge > span:last-child {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shipment-current-status-skeleton {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  flex: 0 1 92px;
+  width: 92px;
+  min-width: 58px;
+  max-width: 156px;
+  height: 30px;
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, .08);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(17, 17, 17, .045), rgba(17, 17, 17, .13), rgba(17, 17, 17, .045));
+  background-size: 200% 100%;
+  animation: preferences-skeleton-loading .85s ease-in-out infinite;
+}
+
+.shipment-current-status-skeleton[hidden] {
+  display: none;
+}
+
+.shipment-current-status-skeleton::before,
+.shipment-current-status-skeleton::after {
+  position: absolute;
+  top: 50%;
+  display: block;
+  content: "";
+  transform: translateY(-50%);
+  background: rgba(17, 17, 17, .14);
+}
+
+.shipment-current-status-skeleton::before {
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.shipment-current-status-skeleton::after {
+  left: 21px;
+  width: 48px;
+  height: 6px;
+  border-radius: 4px;
+}
+
+.shipment-tracking-actions {
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.shipment-action-skeleton {
+  flex-basis: 31px;
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+}
+
+.shipment-tracking-copy,
+.shipment-tracking-notify,
+.shipment-tracking-location {
+  flex: 0 0 31px;
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+}
+
+.shipment-tracking-copy-icon,
+.shipment-tracking-check-icon,
+.shipment-tracking-copy-icon svg,
+.shipment-tracking-check-icon svg,
+.shipment-tracking-notify svg,
+.shipment-tracking-location svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 520px) {
+  .shipment-tracking-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px 10px;
+  }
+
+  .shipment-tracking-card-copy {
+    gap: 5px;
+  }
+
+  .shipment-tracking-number {
+    font-size: clamp(16px, 4.4vw, 18px);
+    line-height: 1.2;
+  }
+
+  .shipment-tracking-tools {
+    gap: 4px;
+  }
+
+  .shipment-current-status-badge {
+    max-width: 104px;
+    min-height: 27px;
+    padding: 3px 6px;
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .shipment-current-status-skeleton {
+    flex-basis: 78px;
+    width: 78px;
+    max-width: 104px;
+    height: 27px;
+  }
+
+  .shipment-current-status-skeleton::before { left: 6px; }
+  .shipment-current-status-skeleton::after { left: 17px; width: 42px; }
+
+  .shipment-tracking-actions {
+    gap: 4px;
+  }
+
+  .shipment-tracking-copy,
+  .shipment-tracking-notify,
+  .shipment-tracking-location,
+  .shipment-action-skeleton {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 380px) {
+  .shipment-tracking-card {
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .shipment-current-status-badge {
+    max-width: 82px;
+    min-height: 25px;
+    padding: 3px 5px;
+    font-size: 8px;
+  }
+
+  .shipment-current-status-skeleton {
+    flex-basis: 64px;
+    width: 64px;
+    max-width: 82px;
+    height: 25px;
+  }
+
+  .shipment-current-status-skeleton::before { left: 5px; width: 5px; height: 5px; }
+  .shipment-current-status-skeleton::after { left: 15px; width: 34px; height: 5px; }
+
+  .shipment-current-status-dot {
+    width: 5px;
+    height: 5px;
+    flex-basis: 5px;
+  }
+
+  .shipment-tracking-actions {
+    gap: 3px;
+  }
+
+  .shipment-tracking-copy,
+  .shipment-tracking-notify,
+  .shipment-tracking-location,
+  .shipment-action-skeleton {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .shipment-tracking-copy-icon,
+  .shipment-tracking-check-icon,
+  .shipment-tracking-copy-icon svg,
+  .shipment-tracking-check-icon svg,
+  .shipment-tracking-notify svg,
+  .shipment-tracking-location svg {
+    width: 14px;
+    height: 14px;
+  }
 }

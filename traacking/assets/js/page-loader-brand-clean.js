@@ -31,6 +31,20 @@
     const html = document.documentElement;
     const serverTitle = normalizeIdentity(html.getAttribute("data-site-title"));
     const serverBranding = normalizeIdentity(html.getAttribute("data-site-branding"));
+    const customLogo = normalize(html.getAttribute("data-site-logo"));
+    const siteIcon = normalize(html.getAttribute("data-site-icon"));
+    const brand = loader.querySelector(".page-loader-brand");
+    const brandImage = brand?.querySelector("img");
+    if (brand) {
+      brand.classList.toggle("has-custom-site-logo", Boolean(customLogo));
+      brand.classList.toggle("has-custom-site-icon", Boolean(siteIcon && !customLogo));
+    }
+    if (brandImage) {
+      const nextImage = customLogo || siteIcon;
+      brandImage.hidden = !nextImage;
+      if (nextImage && brandImage.getAttribute("src") !== nextImage) brandImage.src = nextImage;
+      else if (!nextImage) brandImage.removeAttribute("src");
+    }
     const configuredTitle = normalizeIdentity(config?.siteTitle);
     const configuredBranding = normalizeIdentity(config?.siteBranding);
     const hasResolvedConfig = Boolean(config && typeof config === "object");
@@ -42,17 +56,18 @@
 
     if (titleElement) {
       titleElement.textContent = siteTitle;
-      titleElement.hidden = !siteTitle;
+      titleElement.hidden = Boolean(customLogo) || !siteTitle;
     }
     if (message) {
-      message.textContent = siteBranding ? `Loading ${siteBranding}…` : "";
-      message.hidden = !siteBranding;
+      message.textContent = customLogo ? "Loading…" : (siteBranding ? `Loading ${siteBranding}…` : "");
+      message.hidden = !customLogo && !siteBranding;
     }
 
     cacheValue(titleStorageKey, siteTitle);
     cacheValue(brandingStorageKey, siteBranding);
 
-    if (siteBranding) loader.setAttribute("aria-label", `Loading ${siteBranding}…`);
+    if (customLogo) loader.setAttribute("aria-label", "Loading…");
+    else if (siteBranding) loader.setAttribute("aria-label", `Loading ${siteBranding}…`);
     else if (siteTitle) loader.setAttribute("aria-label", siteTitle);
     else loader.removeAttribute("aria-label");
 
